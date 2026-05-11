@@ -1,0 +1,574 @@
+import os.path
+import random
+import time
+
+import cv2
+import numpy as np
+import shutil
+from PIL import Image
+from tqdm import  tqdm
+# from skimage import io
+# import time
+from xml.etree import ElementTree as ET
+
+# 定义常量
+IMAGE_DIR = "images"
+
+# 对图片进行统一化处理
+def resize_image(img, new_width=640, new_height=640, keep_aspect_ratio=False):
+    img0=img
+    # img = Image.open(image_path)
+    if new_width and new_height:
+        if keep_aspect_ratio:
+            img_width, img_height = img.size
+            scale = min(new_width / img_width, new_height / img_height)
+            new_width = int(img_width * scale)
+            new_height = int(img_height * scale)
+        img0= img.resize((new_width, new_height))
+
+    return img0
+
+#计算两张img的相似度
+
+def similar_judg(image1,image2,method:str="mse"):  #默认余弦相似度
+
+    if method=="cosin":    # 计算图片的余弦距离
+        images = [image1, image2]
+        vectors = []
+        norms = []
+        for image in images:
+            vector = []
+            for pixel_tuple in image.getdata():
+                vector.append(np.average(pixel_tuple))
+            vectors.append(vector)
+            # linalg=linear（线性）+algebra（代数），norm则表示范数
+            # 求图片的范数？？
+            norms.append(np.linalg.norm(vector, 2))
+        a, b = vectors
+        a_norm, b_norm = norms
+        # dot返回的是点积，对二维数组（矩阵）进行计算
+        similar = np.dot(a / a_norm, b / b_norm)
+        return similar
+
+    if method=="mse":   #均方差
+        result = np.sum((image1 - image2) ** 2) / np.sum(image1*image2)
+        return 1-result     #均方差越小，相似值越大
+    if method=="simple":           #简单计算对应像素的值相等的占比，占比越高越相似。
+        return np.sum(image1==image2)/image2.size
+
+
+'''---------图片后缀名统一为.jpg---------'''
+def rename_suffix(dirPath: str):
+    def copyfile(imgPath, tarPath):
+
+        # image=cv2.imdecode(np.fromfile(imgPath, dtype=np.uint8), cv2.IMREAD_UNCHANGED)   #读取中文路径
+        # # image=cv2.imread(imgPath)
+        # # 移除颜色配置文件
+        # image = cv2.cvtColor(image, cv2.COLOR_BGR2RGB)  # 将BGR颜色空间转换为RGB颜色空间
+        # image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)  # 再将RGB颜色空间转换回BGR颜色空间
+        # cv2.imencode(".jpg", image)[1].tofile(tarPath)   #写入中文路径
+        # # cv2.imwrite(tarPath,image)
+        with open(imgPath, "rb") as f,open(tarPath,'wb') as w:
+            data=f.read()
+            w.write(data)
+
+
+    imgs =[i for i in os.listdir(dirPath) if os.path.isfile(dirPath+"\\"+i)]
+    imgs=tqdm(imgs)
+    for img in imgs :
+        name=os.path.splitext(img)[0]
+        imgPath = os.path.join(dirPath, img)
+        # 以以下内容结尾的，把后缀名换为.jpg
+        # if img.lower.endswith("crdownload") or img.endswith("webp") or img.endswith("xhscdn"):
+        if img.lower().endswith(("crdownload","webp","xhscdn","bmp",)) :
+            tarPath = os.path.join(dirPath, name+'.jpg')
+            # shutil.copyfile(imgPath, tarPath)
+            copyfile(imgPath, tarPath)
+            os.remove(imgPath)
+
+        elif img.lower().endswith(("gif",)):
+            from PIL import Image
+            tarPath = os.path.join(dirPath, name+ '.jpg')
+            gif = cv2.VideoCapture(imgPath)
+            # count=0
+            # while True:
+            ret, frame = gif.read()  # ret=True if it finds a frame else False. Since your gif contains only one frame, the next read() will give you ret=False
+            #     if not ret:
+            #         break
+            #     tarPath = os.path.join(dirPath, os.path.splitext(img)[0] + str(count) + '.jpg')
+            #     count += 1
+            cv2.imwrite(tarPath,frame)
+            gif.release()
+            os.remove(imgPath)
+            # cv2.imshow('',frame)
+            # cv2.waitKey(10000)
+            # img = Image.fromarray(frame)
+            # img = img.convert('RGB')
+            # img.show()
+        #找到第一个.，并把后面的内容改为后缀jpg
+        # elif img.count(".")>1 or not img.endswith(("jpg",'png',"jpeg")) :
+        #     index=img.find(".")
+        #     tarPath = os.path.join(dirPath, img[:index]+".jpg")
+        #     # shutil.copyfile(imgPath, tarPath)
+        #     copyfile(imgPath, tarPath)
+        #     os.remove(imgPath)
+        elif img.lower().endswith(('png',"jpeg")):
+            tarPath = os.path.join(dirPath, name+ ".jpg")
+            # shutil.copyfile(imgPath, tarPath)
+            copyfile(imgPath, tarPath)
+            os.remove(imgPath)
+
+        # 文件名中没有.的，加.jpg后缀
+        elif not img.find("."):
+            tarPath = os.path.join(dirPath, img+ ".jpg")
+            # shutil.copyfile(imgPath, tarPath)
+            copyfile(imgPath, tarPath)
+            os.remove(imgPath)
+        elif img.count('.')>1:
+            index=img.find(".")
+            tarPath = os.path.join(dirPath, img[:index]+'.jpg')
+            copyfile(imgPath, tarPath)
+            os.remove(imgPath)
+        imgs.set_description("统一图像后缀名进行：")
+
+
+'''-------将图片名统一为img00xxx.jpg 格式----------'''
+
+def rename_file(src_imgDir: str,
+                       src_label_dir:str=None,
+                       tarDir: str=None,
+                       startnum:int=0,
+                       label_suffix:str="xml",
+                       prefix:str="",
+                       suffix:str="img",
+                       length:int=6,
+                       delete_src=False):
+    #目标文件存储路径的处理：
+    tar_imgdir=tarDir+"\\images" if tarDir else src_imgDir
+    if not os.path.exists(tar_imgdir):
+        os.makedirs(tar_imgdir,exist_ok=True)
+
+    if src_label_dir is not None:
+        tar_labeldir=tarDir+"\\annotations" if tarDir else src_label_dir
+        if not os.path.exists(tar_labeldir):
+            os.makedirs(tar_labeldir, exist_ok=True)
+    imgs =[x for x in os.listdir(src_imgDir) if x.lower().endswith(("png","jpg","jpeg","mp4"))]
+    random.shuffle(imgs)  # 对原有列表进行随机打乱,同时有标签、文件时不能打乱，否则位置不一致。
+    random.shuffle(imgs)
+    imgs0=tqdm(imgs)
+
+    for i, img in enumerate(imgs0,startnum):
+        # 对图片统一命名，统一后缀名为jpg格式
+        src_imgPath = os.path.join(src_imgDir, img)
+        newimg = f"{prefix}{str(i).zfill(length)}{suffix}.{'jpg' if img.split('.')[-1] in ('png','jpg','jpeg',) else img.split('.')[-1]}"
+        tar_imgpath = os.path.join(tar_imgdir, newimg)
+        if src_imgPath == tar_imgpath:  # 文件路径名相同时,不做后续操作
+            continue
+        # shutil.copyfile(src_imgPath,tar_imgpath)
+        with open(src_imgPath,"rb") as r,open(tar_imgpath,'wb') as w:
+            data=r.read()
+            w.write(data)
+        # 删除源文件
+        if delete_src:
+            os.remove(src_imgPath)
+        # 把img相对应的label改为相应统一的名字
+        if src_label_dir:
+            src_labelname=img[:img.rfind(".")]+"."+label_suffix
+            src_labelPath=os.path.join(src_label_dir,src_labelname)
+            tar_labelname = newimg[:newimg.rfind(".")]+"."+label_suffix
+            tar_labelPath=os.path.join(tar_labeldir,tar_labelname)
+            shutil.copyfile(src_labelPath,tar_labelPath)
+            if delete_src:
+                os.remove(src_labelPath)
+        #进度条
+        imgs0.set_description("renaming process：")
+
+'''-----------传入文件，删除dir1中的重复图片----------'''
+def del_repeated_img(deldir1:str,dir2:str=None,similar:float=0.9,method:str="simple"):
+    dir1lists=[i for i in os.listdir(deldir1) if os.path.isfile(os.path.join(deldir1,i))]
+    dir=deldir1
+    temps=[]
+    count=0
+    if dir2 is not None:
+        temps = [i for i in os.listdir(dir2) if os.path.isfile(os.path.join(dir2,i))]
+        dir=dir2
+
+    # for list in dir1lists:
+    pbar = tqdm(dir1lists)
+    for list in pbar:
+
+        flag = True  # 当比较同一个文件夹内的img时，判断改图的名字是否需要添加到temps中
+        dir1path=os.path.join(deldir1,list)
+        # temps0=tqdm(temps)
+        # 读取图
+        image1 = Image.open(dir1path)
+        # 尺寸统一
+        image1 = resize_image(image1, )
+        image1 = np.array(image1) / 255.0
+        for temp in temps:
+            tempath=os.path.join(dir,temp)
+            # 读取图
+            image2 = Image.open(tempath)
+            # 尺寸统一
+            image2 = resize_image(image2, )
+            image2 = np.array(image2) / 255.0
+            #判断相似度
+            if similar_judg(image1,image2,method=method)>=similar:
+                os.remove(dir1path)
+                flag=False
+                count+=1
+                break   #不再继续和dir2中的剩余img比较
+            # temps0.set_description("    DIR2 processing：")
+        if flag and dir2 is None :
+            temps.append(list)
+        pbar.set_description("deleting repeated img process：")
+    print(f"完成删除重复图片{count}张")
+
+
+#根据annotation列表删除没有annotation的图片(默认针对xml文件)
+def delimg_by_label(imgdir,labeldir,suffix:str='xml',is_delete=False):
+    mvpath=''
+    count=0
+    if not is_delete:
+        mvpath=fr"{imgdir}/img_nolabel"
+        if not os.path.exists(mvpath):
+            os.mkdir(mvpath)
+    imglists=[i for i in os.listdir(imgdir) if os.path.isfile(os.path.join(imgdir,i))]
+    imglists0=tqdm(imglists)
+    for img in imglists0:
+        imgpath=os.path.join(imgdir,img)
+        labelpath=os.path.join(labeldir,img[:img.rfind(".",1)]+"."+suffix)
+        if not os.path.exists(labelpath):
+            if is_delete:
+                os.remove(imgpath)
+            else:
+                shutil.move(imgpath,mvpath)
+            count+=1
+    print(f"完成{count}张无标签的 图片的删除/移动")
+
+#根据img列表删除没有img的annotations文件(默认针对xml文件)
+def delabel_by_img(imgdir,labeldir,suffix:str='xml',is_delete=False):
+    mvdir=''
+    if not is_delete:
+        mvdir=fr"{labeldir}/label_noimg"
+        if not os.path.exists(mvdir):
+            os.mkdir(mvdir)
+    imglists=[x for x in os.listdir(imgdir) if (x.endswith((".jpg",".png",".jpeg",".bmp")) and os.path.isfile(os.path.join(imgdir,x)))]
+    imglists0=tqdm(imglists)
+    labellist=[x for x in os.listdir(labeldir) if (x.endswith(suffix) and os.path.isfile(os.path.join(labeldir,x)) and x not in 'classes.txt' )]
+    #遍历每张img
+    for img in imglists0:
+        labelname=img.rsplit(".",1)[0]+"."+suffix
+        labelpath=os.path.join(labeldir,labelname)
+
+        # if not os.path.exists(labelpath):
+        #     pass
+        #img对应的label文件存在，则从labellist中移除该label名,得到不存在对应img的label列表：labellist
+        if os.path.exists(labelpath):
+            # labellist.remove(labelname)
+            try:
+                labellist.remove(labelname)
+            except ValueError as e:
+                print(f'{labelname}',e)
+    # 对labellist中的文件移动或删除操作
+    for label in labellist:
+        del_labelpath = os.path.join(labeldir, label)
+        if is_delete:
+            os.remove(del_labelpath)
+        else:
+            mvpath = os.path.join(mvdir, label)
+            shutil.move(del_labelpath,mvpath)
+    print(f"完成{len(labellist)}个无图片的标签删除/移动")
+
+#把n张图拼成一张图大图，背景用（114,114,114）填充
+def merge_images(folder_dir, output_dir,num_peroutimg:int=4,prefix:str="merge"):
+    # 获取文件夹中所有图片文件
+    image_files = [f for f in os.listdir(folder_dir) if f.endswith(('.png','.jpg','.jpeg','.bmp'))]
+    random.shuffle(image_files)
+
+    if not os.path.exists(output_dir):
+        os.mkdir(output_dir)
+
+    # 确保文件数量是4的倍数
+    num_images = len(image_files)
+    num_groups = int(num_images // num_peroutimg)
+    range_num_groups=tqdm(range(num_groups))
+    for i in range_num_groups:
+        # 创建一个空白的大图
+        output_image = Image.new('RGB', (640, 640),(114,114,114))
+        # 每组4张图
+        images_in_group = image_files[i * num_peroutimg: (i + 1) * num_peroutimg]
+
+        # 在大图中拼接每组的4张图
+        for j, image_file in enumerate(images_in_group):
+            image_path = os.path.join(folder_dir, image_file)
+            img = Image.open(image_path)
+            numclum = int(num_peroutimg ** 0.5)   #每行每列的img数量
+            #对图进行缩放,等比例缩放为（640/numclum，640/numclum)范围
+            rate=min(640/img.size[0]/numclum,640/img.size[1]/numclum)
+            new_w=round(img.size[0]*rate)
+            new_h=round(img.size[1]*rate)
+            img=img.resize((new_w,new_h))
+
+            # 将小图粘贴到大图中
+            output_image.paste(img, (j %numclum* int(640/numclum), j//numclum *int(640/numclum)))
+
+        # 保存拼接后的大图
+        output_path=os.path.join(output_dir,f"{prefix}{num_peroutimg}{str(i).zfill(5)}.jpg")
+        output_image.save(output_path)
+        range_num_groups.set_description("merge processing：")
+
+#标签统一化:更改标签的名字
+def Uniform_label(labeldir,srcname,replaced):
+    filelists=[ x for x in os.listdir(labeldir) if x.endswith((".txt",".xml"))]
+    for file_name in filelists:
+        file_path = os.path.join(labeldir, file_name)
+        with open(file_path, 'r', encoding='utf-8') as f:
+            str = f.read()
+        with open(file_path, 'w+', encoding='utf-8') as f:
+            str = str.replace(srcname, replaced)
+            f.write(str)
+
+def select_imgby_label(imgdir,labeldir,tarimg_dir,is_delete=None):
+    labelist=[f for f in os.listdir(labeldir) if f.endswith(('xml','txt'))]
+    # tarimg不存在时创建
+    if not os.path.exists(tarimg_dir):
+        os.makedirs(tarimg_dir)
+    tqdm(labelist)
+    count=0
+    for label in tqdm(labelist):
+        #设置源img path为NOne，当图片路径存在时赋值给imgsrc_path。（不确定img的后缀）
+        imgsrc_path=None
+        for i in ['jpg','png','jpeg']:
+            if os.path.exists(f"{os.path.join(imgdir, label.rsplit('.',1)[0])}.{i}"):
+                imgsrc_path=f"{os.path.join(imgdir,label.rsplit('.',1)[0])}.{i}"
+        if imgsrc_path and os.path.isfile(imgsrc_path):
+            img=os.path.split(imgsrc_path)[1].rsplit('.',1)[0]+'.jpg'  #统一为jpg
+            imgtar_path=os.path.join(tarimg_dir,img)
+            # shutil.copyfile(imgsrc_path,)
+            with open(imgsrc_path,'rb') as r,open(imgtar_path,'wb') as w:
+                data=r.read()
+                w.write(data)
+                #delete the source img
+            if is_delete:
+                os.remove(imgsrc_path)
+            count+=1
+    print(f'完成{count}张图的选取')
+
+def select_labelby_img(imgdir,labeldir,tarlabel_dir,suffix="xml",is_delete=None):
+    imglist= os.listdir(imgdir)
+    count=0
+    if not os.path.exists(tarlabel_dir):
+        os.makedirs(tarlabel_dir)
+
+    for img in tqdm(imglist):
+        name=img.rsplit(".",maxsplit=1)[0]+"."+suffix
+        srclabel=os.path.join(labeldir,name)
+        if os.path.exists(srclabel):
+            tarlabel=os.path.join(tarlabel_dir,name)
+            shutil.copyfile(srclabel,tarlabel)
+            if is_delete:
+                os.remove(srclabel)
+            count+=1
+    print(f'完成{count}个标签的选取')
+
+
+#根据img1中的图名，从img2中选出对应名字的图片到img1（覆盖img1中原有图片）
+def select_imgfromimg2(img1dir,img2dir,is_delete=False):
+    imgs=[i for i in os.listdir(img1dir) if os.path.isfile(os.path.join(img1dir,i)) and i.lower().endswith(('png','jpg','jpeg','bmp'))]
+    count=0
+    for img in tqdm(imgs):
+        if os.path.exists(os.path.join(img2dir,img)):
+            with open(os.path.join(img2dir,img),'rb') as r:
+                data=r.read()
+            with open(os.path.join(img1dir,img),'wb') as w:
+                w.write(data)
+                count+=1
+            if is_delete:
+                os.remove(os.path.join(img2dir,img))
+    print('选择的数量有：',count)
+
+#替换文件名中的某个字段
+def repalce_word(dir ,find_word,replaced_word,is_delete=False):
+    files=[i for i in os.listdir(dir) if os.path.isfile(os.path.join(dir,i)) and find_word in i]
+    files=tqdm(files)
+    for file in files:
+        newname=file.replace(find_word,replaced_word)
+        with open(os.path.join(dir, file), 'rb') as r:
+            data = r.read()
+        with open(os.path.join(dir, newname), 'wb') as w:
+            w.write(data)
+        if is_delete:
+            os.remove(os.path.join(dir, file))
+
+
+
+
+
+# 把在B中已存在的img，从A中删除
+def delimgA_byimgB(Adir,Bdir):
+    '''
+    把在B中已存在的img，从A中删除
+    '''
+    Bimgs=[i  for i in os.listdir(Bdir) if i.lower().endswith(('jpg','png','jpeg','bmp'))]
+    count=0
+    Bimgs=tqdm(Bimgs)
+    for img in Bimgs:
+        Apath=os.path.join(Adir,img)
+
+        if os.path.exists(Apath):
+            os.remove(Apath)
+            count+=1
+        Bimgs.set_description('正在从A中删除已在B存在的同名文件：')
+    print(fr'{os.path.basename(Adir)}文件夹中删除数量为：',count)
+
+
+#挑选出包含指定类别(至少一个)的图片和标签
+def select_imgTxt_by_cls(imgdir, labeldir,tardir, cls:list,suffix='.txt',del_src=False):
+    imgs = [os.path.join(imgdir,f)  for f in os.listdir(imgdir) if os.path.isfile(os.path.join(imgdir,f))
+            and f.endswith(('.jpg','.png','.jpeg','.JPG','.PNG','.JPEG','.bmp','.BMP','.tif','.TIF','.tiff','.TIFF'))]   #过滤文件夹+非图片文件
+
+    cls=[ str(c) for c in cls]    #将cls列表中的元素转换为字符串
+    count = 0    #统计符合条件的图片数量
+    #创建目标文件夹
+    tarimgdir=os.path.join(tardir,'imgs')
+    tarlabeldir=os.path.join(tardir,'labels')
+    os.makedirs(tarimgdir,exist_ok=True)
+    os.makedirs(tarlabeldir,exist_ok=True)
+    imgs = tqdm(imgs)    #显示进度条
+    for imgpath in imgs:
+        img_name = os.path.basename(imgpath)  #获取图片名
+        name=os.path.splitext(img_name)[0]    #获取图片名（不含后缀）
+        if suffix in ('.txt', '.TXT','txt', 'TXT') :
+            txt_path = os.path.join(labeldir, name+'.txt')
+            with open(txt_path,) as rstream:      #打开txt文件
+                lines = rstream.readlines()
+                for line in lines:
+                    txtcls = line.strip().split()[0]    #获取txt文件中类别
+                    if txtcls in cls:
+                        tar_img = os.path.join(tarimgdir,img_name)
+                        tar_label = os.path.join(tarlabeldir,name+'.txt')
+                        shutil.copy(imgpath,tar_img)    #复制图片
+                        shutil.copy(txt_path,tar_label)    #复制标签
+                        count += 1
+                        if del_src:
+                            os.remove(imgpath)    #删除原图片
+                            os.remove(txt_path)    #删除原标签
+                        break
+        elif suffix in ('.xml', '.XML','xml', 'XML') :
+
+            xml_path = os.path.join(labeldir, name+'.xml')
+            XML_tree = ET.parse(xml_path)
+            root = XML_tree.getroot()
+            for obj in root.iter('object'):
+                txtcls = obj.find('name').text    #获取xml文件中类别
+                if txtcls in cls:
+                    tar_img = os.path.join(tarimgdir,img_name)
+                    tar_label = os.path.join(tarlabeldir,name+'.xml')
+                    os.copy(imgpath,tar_img)    #复制图片
+                    os.copy(xml_path,tar_label)    #复制标签
+                    count += 1
+                    if del_src:
+                        os.remove(imgpath)    #删除原图片
+                        os.remove(xml_path)    #删除原标签
+                    break
+
+    print(f'共找到{count}张符合条件的图片和标签')
+
+
+# 把xml中某个obj的cls 替换成指定的cls
+def replace_cls_in_xml(srcdir, srccls: str=None, tarcls: str=None, tardir=None, is_delete=False):
+    xmlpaths = [os.path.join(srcdir, xml) for xml in os.listdir(srcdir) if xml.lower().endswith('xml')]
+    for xmlpath in xmlpaths:
+        tree = ET.parse(xmlpath, parser=ET.XMLParser(encoding='utf-8'))
+        root = tree.getroot()
+        for obj in root.iter('object'):
+            # 发现srccls时，替换为tarcls
+            if obj.find('name').text =='bulk carrier':
+                obj.find('name').text = 'Cargo_ship'
+            elif obj.find('name').text =='canoe':
+                obj.find('name').text = 'Other_ship'
+            elif obj.find('name').text == fr'container ship':
+                obj.find('name').text = 'Cargo_ship'
+            elif obj.find('name').text == 'fishing boat':
+                obj.find('name').text = 'Other_ship'
+            elif obj.find('name').text == 'liner':
+                obj.find('name').text = 'Cargo_ship'
+            elif obj.find('name').text in ('warship',):
+                obj.find('name').text = 'Warship'
+            elif obj.find('name').text == 'sailboat':
+                # print(fr'vessel：',os.path.basename(xmlpath))
+                obj.find('name').text = 'Other_ship'
+            elif obj.find('name').text == 'otherShip':
+                # print(fr'vessel：',os.path.basename(xmlpath))
+                obj.find('name').text = 'Other_ship'
+            # elif obj.find('name').text == 'offshore-ship':
+            #     # print(fr'vessel：',os.path.basename(xmlpath))
+            #     obj.find('name').text = 'Other_ship'
+
+        tardir = srcdir
+        if tardir is not None:
+            tarpath = os.path.join(tardir, os.path.basename(xmlpath))
+        tree.write(tarpath)
+        if is_delete:
+            os.remove(xmlpath)
+
+
+
+
+
+
+
+def main():
+    ''' ------------------修改图片的后缀名为.jpg---------------------- '''
+    src_imgdir = r"C:\Users\13777\Desktop\lighthouse_need_clean"
+    # rename_suffix(src_imgdir)
+
+    '''-------统一文件名：img000XX.jpg-----------'''
+    # time.sleep(2)
+
+    img_dir = fr"D:\0402\MOT\test\MOT20-04\img1"
+    xml_dir =  fr"D:\0402\MOT\test\MOT20-04\img1"
+    save_dir = fr"C:\Users\13777\Desktop\Annotations"
+    # rename_file(img_dir,startnum=300,label_suffix="txt",length=7,prefix='',suffix="",delete_src=False)
+
+    #========根据标签或img，选择或者删除无对应的标签或图=====================
+    img_dir = fr"C:\Users\13777\Desktop\2526IR\datasets_IRshhip\IRship_noUse\1.v1i.yolov8_label_notGood\val\images"
+    xml_dir =img_dir.replace("images","xmls",)
+    # tardir
+    # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
+    # select_labelby_img(img_dir,xml_dir,tardir,suffix="xml",is_delete=True)
+    delabel_by_img(img_dir,xml_dir,suffix="xml",is_delete=False)
+    delimg_by_label(img_dir,xml_dir,suffix='xml',is_delete=False)
+
+
+    '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
+
+
+    A=R'F:\2472\project_target_balloon\datasets_ok20260313\drone_OK\train\images'
+    B=Rf'F:\2472\project_target_balloon\dataset_detection\drone_2472\images'
+
+    # delimgA_byimgB(A,B)
+
+    dir=r'C:\Users\EDY\Desktop\diandongche\0000\bicycle'
+    # repalce_word(dir,'山地自行车','bicycle',is_delete=True)
+
+    '''****************合并图片：每n张图merge为一张图************'''
+    folder_path = r"F:\2526\0120\JunJian\train\images"
+    output_path = fr"{folder_path}\four"
+    # merge_images(folder_path, output_path,num_peroutimg=64,prefix="merge")
+
+
+
+    img_path = r'E:\01project\02project_motorcycle\transeDataV2\images\train2017permonth'
+    txt_path = r'E:\01project\02project_motorcycle\transeDataV2\labels\train2017permonth'
+    tar = r'C:\Users\EDY\Desktop\ttt'
+    cls = ['1', '2', '3', '4', '5', '6']
+    # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
+
+
+
+if __name__=='__main__':
+    main()
+
+

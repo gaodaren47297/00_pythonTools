@@ -1,0 +1,66 @@
+
+annotations: 对应标注文件夹
+	├── instances_train2017.json		: 对应目标检测、分割任务的训练集标注文件
+	├── instances_val2017.json			: 对应目标检测、分割任务的验证集标注文件
+	├── captions_train2017.json			: 对应图像描述的训练集标注文件
+	├── captions_val2017.json			: 对应图像描述的验证集标注文件
+	├── person_keypoints_train2017.json	: 对应人体关键点检测的训练集标注文件
+	└── person_keypoints_val2017.json	: 对应人体关键点检测的验证集标注文件夹
+
+
+Object segmentation			  : 目标级分割
+Recognition in context		  : 图像情景识别
+Superpixel stuff segmentation : 超像素分割
+330K images (>200K labeled)	  : 超过33万张图像，标注过的图像超过20万张
+1.5 million object instances  : 150万个对象实例
+80 object categories		  : 80个目标类别
+91 stuff categories			  : 91个材料类别
+5 captions per image		  : 每张图像有5段情景描述
+250,000 people with keypoints : 对25万个人进行了关键点标注
+
+
+""" 注意 """
+COCO数据集格式中，bbox 的保存格式为 [x, y, w, h]  
+如果需要转换为[x1,y1,x2,y2]，可以通过如下进行转换
+bbox = [x1, y1, x1 + w - 1, y1 + h - 1]
+
+
+
+类别：*******************
+person(人)
+bicycle(自行车)  car(汽车)  motorbike(摩托车)  aeroplane(飞机)  bus(公共汽车)  train(火车)  truck(卡车)  boat(船)
+traffic light(信号灯)  fire hydrant(消防栓)  stop sign(停车标志)  parking meter(停车计费器)  bench(长凳)
+bird(鸟)  cat(猫)  dog(狗)  horse(马)  sheep(羊)  cow(牛)  elephant(大象)  bear(熊)  zebra(斑马)  giraffe(长颈鹿)
+backpack(背包)  umbrella(雨伞)  handbag(手提包)  tie(领带)  suitcase(手提箱)
+frisbee(飞盘)  skis(滑雪板双脚)  snowboard(滑雪板)  sports ball(运动球)  kite(风筝) baseball bat(棒球棒)  baseball glove(棒球手套)  skateboard(滑板)  surfboard(冲浪板)  tennis racket(网球拍)
+bottle(瓶子)  wine glass(高脚杯)  cup(茶杯)  fork(叉子)  knife(刀)
+spoon(勺子)  bowl(碗)
+banana(香蕉)  apple(苹果)  sandwich(三明治)  orange(橘子)  broccoli(西兰花)  carrot(胡萝卜)  hot dog(热狗)  pizza(披萨)  donut(甜甜圈)  cake(蛋糕)
+chair(椅子)  sofa(沙发)  pottedplant(盆栽植物)  bed(床)  diningtable(餐桌)  toilet(厕所)  tvmonitor(电视机)
+laptop(笔记本)  mouse(鼠标)  remote(遥控器)  keyboard(键盘)  cell phone(电话)
+microwave(微波炉)  oven(烤箱)  toaster(烤面包器)  sink(水槽)  refrigerator(冰箱)
+book(书)  clock(闹钟)  vase(花瓶)  scissors(剪刀)  teddy bear(泰迪熊)  hair drier(吹风机)  toothbrush(牙刷)
+
+
+COCO数据集的下载
+官网地址：http://cocodataset.org/#download
+1、2014年数据集的下载
+train2014：http://images.cocodataset.org/zips/train2014.zip
+val2014：http://images.cocodataset.org/zips/val2014.zip
+http://msvocds.blob.core.windows.net/coco2014/train2014.zip
+2、2017的数据集的下载
+http://images.cocodataset.org/zips/train2017.zip
+http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+http://images.cocodataset.org/zips/val2017.zip
+http://images.cocodataset.org/annotations/stuff_annotations_trainval2017.zip
+http://images.cocodataset.org/zips/test2017.zip
+http://images.cocodataset.org/annotations/image_info_test2017.zip
+train2017
+train2017：http://images.cocodataset.org/zips/train2017.zip
+train2017 annotations：http://images.cocodataset.org/annotations/annotations_trainval2017.zip
+val2017
+val2017：http://images.cocodataset.org/zips/val2017.zip
+val2017 annotations：http://images.cocodataset.org/annotations/stuff_annotations_trainval2017.zip
+test2017
+test2017：http://images.cocodataset.org/zips/test2017.zip
+test2017 info：http://images.cocodataset.org/annotations/image_info_test2017.zip
