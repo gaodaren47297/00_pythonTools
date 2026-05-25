@@ -69,12 +69,12 @@ def delete_frames(inpudir,save_path=None,interval=15,space=""):
     filepaths.set_description(desc=f"{space}删除进度：")
 
 def main():
-    path=r'C:\Users\13777\Desktop\2472_ned_handdle\person_weapon\images'
-    savedir=path.replace('images','images_noUse')
-
+    path=r'D:\2526RGB\dump_y2526_rgb\video8'
+    # savedir=path.replace('video1','video1_noUse')
+    savedir=path+"_noUse"
     #删除连续帧的图像，每隔15帧保存一张，
     # save_path为None则在原目录删除，save_path不为None则移动到指定目录
-    delete_frames(path,save_path=savedir,interval=3,)
+    delete_frames(path,save_path=savedir,interval=10,)
 
     # mv_file_to(path,savedir)
 

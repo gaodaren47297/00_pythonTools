@@ -135,7 +135,9 @@ def video2img(dir, savedir, stride=1, prefix=None, suffix=None, max_workers=4):
                 print(f"Error processing {file}: {e}")
 
 def main():
-    videodir = r"F:\2472\第二次实射采集\bullet_detect\output\01result__127mm_400m_first_long_2026-04-16 17-16-51_20260511_150225.mp4"
+    videodir = r"F:\2472\第二次实射采集\data_test\35mm"
+    videodir = r"F:\2472\第二次实射采集\output\result__127mm_400m_first_long_2026-04-16 17-16-51_20260514_094404.mp4"
+    videodir = r"F:\2472\第二次实射采集\data_test\127mm-400m"
     # 设置保存目录为视频所在目录，或者指定其他目录
     savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir
     # max_workers 可以根据你的CPU核心数或磁盘IO性能进行调整
