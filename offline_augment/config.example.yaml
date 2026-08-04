@@ -1,0 +1,67 @@
+# Offline data augmentation (standalone, no ultralytics dependency)
+# VOC数据格式时，xml文件需要放到annotation文件夹下
+label_type: yolo        # input: yolo | voc
+output_format: yolo     # output: yolo | voc
+imgsz: 960
+
+# 生成数量 = round(原图数量 × augment_ratio)
+# 例：100 对原图 × 0.2 → 20 对增强数据
+augment_ratio: 1
+
+# 拼图类增强的 box 过滤（面积单位：像素²，最短边单位：像素）
+mix_filter:
+  min_box_area: 16      # 0 表示不过滤面积
+  min_box_side: 4       # 0 表示不过滤最短边
+
+# 灵活选择增强方式（enable: true / false）
+# - mosaic / mixup / cutmix：每次从已启用的 mix 中随机选 ONE
+# - grid：整数或列表 [4, 9, 16, 25]；每张输出独立随机选一个，实际张数不超过剩余未用原图
+#   剩余原图不足时不凑满 grid（如想要 9 张只剩 6 张则用 6 张）
+#   每张原图全局只使用一次；原图用尽后提前结束
+#   mixup/cutmix additionally 支持 grid: 2（经典双图混合）
+# - affine / hsv / fliplr / flipud：按顺序叠加（可多种组合）
+#
+# 输出文件名：{源图stem}_{增强前缀}_{序号}.jpg
+# 例：cat001_mosa4_hsv_0000.jpg ；mixup/cutmix 以第一张源图 stem 命名
+augments:
+  mosaic:
+    enable: false
+    grid: [4, 9]   # 
+  mixup:
+    enable: false
+    grid: [2, ]     # 2=经典双图 MixUp；
+  cutmix:
+    enable: true
+    grid: [2, 4, 9]     # 2=经典 CutMix；>2=网格拼图
+  affine:
+    enable: false
+    degrees: 0.0
+    translate: 0.1
+    scale: 0.5
+    shear: 0.0
+  hsv:
+    enable: false
+    h: 0.015
+    s: 0.7
+    v: 0.4
+  fliplr:
+    enable: false
+    p: 0.5
+  flipud:
+    enable: false
+    p: 0.0
+
+write_dataset_yaml: true
+
+# Required for VOC input / VOC output names
+# class_map:
+#   person: 0
+#   car: 1
+
+nc: 5
+class_map:
+  Cargo_Ship: 0
+  Other_Ship: 1
+  Passenger_Ship: 2
+  JunJian: 3
+  buoy: 4

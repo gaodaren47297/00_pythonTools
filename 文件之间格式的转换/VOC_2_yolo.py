@@ -512,10 +512,10 @@ def main():
 
     # classes = ["head",]
     classes = ['fire', 'smoke','person','car']  #  'vehicle','people'
-    classes = ['Cargo_ship', 'Passenger_ship','Warship','Other_ship','Person','Buoy','Unidentified']  #  2526 IRship
+    classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
 
-    src_imgdir=rf"/home/gp/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/images"
-    src_labeldir=rf"C:\Users\13777\Desktop\2526IR\xmls_merge\train\xmls"
+    src_imgdir=rf"D:\2526IR\datasets_IRshhip\LWIR_meting_Antwerp_ok\val\xmls"
+    src_labeldir=rf"D:\2526RGB\argument_operateDta\buoy_argument\buoy_merged\xmls"
     tar_dir=rf"/home/gp/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/xmls"
 
 
@@ -523,14 +523,13 @@ def main():
     get_clsname_by_xml(src_labeldir,)     #通过xml标签统计类别名称
 
     from handle_image import replace_cls_in_xml
-    # replace_cls_in_xml(src_labeldir,)
-    #
+    # replace_cls_in_xml(src_labeldir,)    #
     # get_clsname_by_xml(src_labeldir)
 
     # splite_convrt_xml(src_imgdir, src_labeldir, tar_dir, classes,
     #                   train_rate=0,test_rate=0,dirsuffix='_gaiv2merged',is_emptyFile=False)  #val=1-train-test,    is_emptyFile obj不在指定的类时是否创建txt对应的空标签
 
-    get_gtNum_fromXml(src_labeldir,classes)
+    # get_gtNum_fromXml(src_labeldir,classes)
     # get_gtNum_from_txt(txtpath,classes)
 
 

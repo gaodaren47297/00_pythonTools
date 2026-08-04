@@ -149,10 +149,11 @@ def rename_file(src_imgDir: str,
         os.makedirs(tar_imgdir,exist_ok=True)
 
     if src_label_dir is not None:
-        tar_labeldir=tarDir+"\\annotations" if tarDir else src_label_dir
+        annotation="xmls"if label_suffix=="xml" else "labels"
+        tar_labeldir=tarDir+fr"\\{annotation}" if tarDir else src_label_dir
         if not os.path.exists(tar_labeldir):
             os.makedirs(tar_labeldir, exist_ok=True)
-    imgs =[x for x in os.listdir(src_imgDir) if x.lower().endswith(("png","jpg","jpeg","mp4"))]
+    imgs =[x for x in os.listdir(src_imgDir) if x.lower().endswith(("png","jpg","jpeg","mp4","bmp"))]
     random.shuffle(imgs)  # 对原有列表进行随机打乱,同时有标签、文件时不能打乱，否则位置不一致。
     random.shuffle(imgs)
     imgs0=tqdm(imgs)
@@ -484,24 +485,24 @@ def replace_cls_in_xml(srcdir, srccls: str=None, tarcls: str=None, tardir=None, 
         root = tree.getroot()
         for obj in root.iter('object'):
             # 发现srccls时，替换为tarcls
-            if obj.find('name').text =='bulk carrier':
-                obj.find('name').text = 'Cargo_ship'
-            elif obj.find('name').text =='canoe':
-                obj.find('name').text = 'Other_ship'
-            elif obj.find('name').text == fr'container ship':
-                obj.find('name').text = 'Cargo_ship'
-            elif obj.find('name').text == 'fishing boat':
-                obj.find('name').text = 'Other_ship'
-            elif obj.find('name').text == 'liner':
-                obj.find('name').text = 'Cargo_ship'
-            elif obj.find('name').text in ('warship',):
-                obj.find('name').text = 'Warship'
-            elif obj.find('name').text == 'sailboat':
-                # print(fr'vessel：',os.path.basename(xmlpath))
-                obj.find('name').text = 'Other_ship'
-            elif obj.find('name').text == 'otherShip':
-                # print(fr'vessel：',os.path.basename(xmlpath))
-                obj.find('name').text = 'Other_ship'
+            if obj.find('name').text =='Cargo_Ship\tw':
+                obj.find('name').text = 'Cargo_Ship'
+            elif obj.find('name').text =='Other_ship':
+                obj.find('name').text = 'Other_Ship'
+            elif obj.find('name').text == fr'Warship':
+                obj.find('name').text = 'JunJian'
+            elif obj.find('name').text == 'Passenger_ship':
+                obj.find('name').text = 'Passenger_Ship'
+            elif obj.find('name').text == 'Buoy':
+                obj.find('name').text = 'buoy'
+            elif obj.find('name').text in ('Person',):
+                obj.find('name').text = 'person'
+            # elif obj.find('name').text == 'sailboat':
+            #     # print(fr'vessel：',os.path.basename(xmlpath))
+            #     obj.find('name').text = 'Other_ship'
+            # elif obj.find('name').text == 'otherShip':
+            #     # print(fr'vessel：',os.path.basename(xmlpath))
+            #     obj.find('name').text = 'Other_ship'
             # elif obj.find('name').text == 'offshore-ship':
             #     # print(fr'vessel：',os.path.basename(xmlpath))
             #     obj.find('name').text = 'Other_ship'
@@ -527,26 +528,25 @@ def main():
     '''-------统一文件名：img000XX.jpg-----------'''
     # time.sleep(2)
 
-    img_dir = fr"D:\0402\MOT\test\MOT20-04\img1"
-    xml_dir =  fr"D:\0402\MOT\test\MOT20-04\img1"
-    save_dir = fr"C:\Users\13777\Desktop\Annotations"
-    # rename_file(img_dir,startnum=300,label_suffix="txt",length=7,prefix='',suffix="",delete_src=False)
+    img_dir = fr"C:\Users\13777\Desktop\2472_shootTarget\OSU_Color_Thermal_Databas\00009\images"
+    xml_dir =  img_dir.replace("images","xmls")
+    rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=7,prefix='09',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = fr"C:\Users\13777\Desktop\2526IR\datasets_IRshhip\IRship_noUse\1.v1i.yolov8_label_notGood\val\images"
-    xml_dir =img_dir.replace("images","xmls",)
-    # tardir
+    img_dir = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/target_OK/val/images/"
+    xml_dir =img_dir.replace('images','labels')
+    tardir=img_dir.replace('images','labels')
     # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
-    # select_labelby_img(img_dir,xml_dir,tardir,suffix="xml",is_delete=True)
-    delabel_by_img(img_dir,xml_dir,suffix="xml",is_delete=False)
-    delimg_by_label(img_dir,xml_dir,suffix='xml',is_delete=False)
+    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
+    # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=True)
+    # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=True)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
 
 
-    A=R'F:\2472\project_target_balloon\datasets_ok20260313\drone_OK\train\images'
-    B=Rf'F:\2472\project_target_balloon\dataset_detection\drone_2472\images'
+    A=R'F:\2526\project_RGBship\dataset_RGB\2526_RGBship_parts20260424\train\images'
+    B=Rf'D:\2526RGB\dataset_20260605_184347parts\dataset\images'
 
     # delimgA_byimgB(A,B)
 

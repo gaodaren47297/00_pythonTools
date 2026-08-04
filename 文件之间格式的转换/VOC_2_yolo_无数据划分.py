@@ -58,7 +58,7 @@ def convert_voc_to_yolo(xml_file, output_dir,class_dict,box_short_edge=0):
             width = (xmax - xmin) / img_width
             height = (ymax - ymin) / img_height
 
-            box=f"{cls_id} {x_center:.6f} {y_center:.6f} {width:.6f} {height:.6f}\n"
+            box=f"{cls_id} {x_center:.9f} {y_center:.9f} {width:.9f} {height:.9f}\n"
             boxes.append(box)
 
         # 写入 YOLO 格式
@@ -84,13 +84,12 @@ if __name__ == '__main__':
     # 使用示例
 
     # 类别映射（根据你的数据集修改）
-    classes = ['fire', 'smoke','person','car']  #  'vehicle','people'
-    classes = ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']  #  'vehicle','people'
-    classes = ['person', 'drone','balloon','target']  #  2472
-    classes = ['Cargo_ship', 'Passenger_ship','Other_ship','Warship']  #  2526 IR-ship
+    # classes = ['fire', 'smoke','person','car']  #  'vehicle','people'
+    # classes = ['person', 'drone','balloon','target']  #  2472
+    # classes = ['Cargo_Ship', 'Other_Ship', 'Passenger_Ship', 'JunJian', 'buoy', ]  # 2526-IR-ship数据集的类别名称
+    classes=["person"]  # 2472-IR-shootingTarget
 
-
-    xml_dir=fr"C:\Users\13777\Desktop\2526IR\datasets_IRshhip\IRship_noUse\1.v1i.yolov8_label_notGood\train\xmls"
+    xml_dir=rf"C:\Users\13777\Desktop\2472_shootTarget\OSU_Color_Thermal_Databas\val\xmls"
     if 'images' in xml_dir:
         xml_dir=xml_dir.replace("images","xmls")
 

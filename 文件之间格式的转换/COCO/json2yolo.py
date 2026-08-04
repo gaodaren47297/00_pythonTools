@@ -39,9 +39,8 @@ def process_annotations(json_file, images_folder, labels_folder):
         with open(label_file_path, 'a') as file:
             file.write(label_content + '\n')
 
-def create_labels_folder():
+def create_labels_folder(labels_folder):
     # 创建labels文件夹及其子文件夹
-    labels_folder = 'labels'
     train_labels_folder = os.path.join(labels_folder, 'train')
     val_labels_folder = os.path.join(labels_folder, 'val')
     os.makedirs(train_labels_folder, exist_ok=True)
@@ -49,12 +48,13 @@ def create_labels_folder():
     return train_labels_folder, val_labels_folder
 
 def main():
-    train_labels_folder, val_labels_folder = create_labels_folder()
 
+    json_file=fr"C:\Users\13777\Desktop\2472_shootTarget\FLIR_2\images_thermal_val\coco.json"
+    images_folder=fr'C:\Users\13777\Desktop\2472_shootTarget\FLIR_2\images_thermal_val\images'
+    labels_folder=fr"C:\Users\13777\Desktop\2472_shootTarget\FLIR_2\images_thermal_val"
     # 处理训练和验证数据
-    process_annotations(fr"F:\310P\annotations_trainval2017\annotations\instances_train2017.json", fr'F:\310P\images\train2017', train_labels_folder)
-    # process_annotations(fr"F:\310P\annotations_trainval2017\annotations\instances_val2017.json", fr'F:\310P\images\val2017', val_labels_folder)
-
+    train_labels_folder, val_labels_folder = create_labels_folder(labels_folder)
+    process_annotations(json_file, images_folder, train_labels_folder)
     print("完成处理。")
 
 if __name__ == "__main__":

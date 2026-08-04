@@ -237,7 +237,7 @@ if __name__ == '__main__':
 
     3. 处理图片和独立的标签文件夹:
        python rename_images.py --image_dir ./images --label_dir ./labels --prefix "sample_"
-      python Add_prefix_sufix_fileName.py. --image_dir D:\0402\MOT\train\MOT20-01\images --label_dir D:\0402\MOT\train\MOT20-01\xmls --prefix mot20_01_
+      python Add_prefix_sufix_fileName.py. --image_dir D:\2526RGB\20260521RGB\dump_rgb_20260521_192050\2\images --label_dir D:\2526RGB\20260521RGB\dump_rgb_20260521_192050\2\labels --suffix "_2026052102"
 
     4. 递归处理所有子文件夹:
        python rename_images.py --image_dir ./dataset --prefix "" --suffix "_new" --recursive

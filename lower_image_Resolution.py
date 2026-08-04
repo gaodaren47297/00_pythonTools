@@ -228,24 +228,40 @@ def main():
     '''
     大图缩小，小图放大，统一为同一个尺寸。
     只对大图做缩小操作：更改注释部分
+
+    分辨率由用户指定：
+      edge_mode="long"  -> 按长边缩放到 target_size
+      edge_mode="short" -> 按短边缩放到 target_size
     '''
-    name='val2017_visDrone2019'
-    imgs_path =fr"F:\01project\tiny_target_detect\data_person_car\single_car_V2\short_edge\images"
-    xmls_path = fr"F:\01project\tiny_target_detect\data_person_car\single_car_V2\short_edge\xmls"
-    imgsave = fr"F:\01project\tiny_target_detect\data_person_car\single_car_V2\short_edge_12\images"
-    xmlsave =fr"F:\01project\tiny_target_detect\data_person_car\single_car_V2\short_edge_12\xmls"
+    imgs_path = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/ultralytics-8.4.57-yolo26/runs/detect/T0_person20260720_ok_640_conf0.4/"
+    xmls_path = None
+    imgsave = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/ultralytics-8.4.57-yolo26/runs/detect/T0_person20260720_ok_640_conf0.4_lower_resolution"
+    xmlsave = None
 
+    # ===== 用户指定分辨率 =====
+    edge_mode = "long"   # "long"=按长边；"short"=按短边
+    target_size = 640    # 目标边长（像素）
+    save_cls = ['person', 'vehicle', 'car']   # 只保留指定的类别；None 表示不过滤类别
+    minbox_edge = 3                 # 保留的 box 最短边尺寸
 
+    # ========================
 
+    edge_mode = str(edge_mode).strip().lower()
+    if edge_mode not in ("long", "short"):
+        raise ValueError('edge_mode 只能是 "long" 或 "short"')
+    if not isinstance(target_size, (int, float)) or target_size <= 0:
+        raise ValueError('target_size 必须是大于 0 的数字')
 
-    minshape=12    #图片 长边的尺寸设置
-    maxshape=None
+    minshape = int(target_size) if edge_mode == "short" else None
+    maxshape = int(target_size) if edge_mode == "long" else None
 
-    save_cls=['vehicle','car']   #只保留指定的类别, 如果 None 不对类别进行过滤操作
-    minbox_edge=3    #保留的box最短边尺寸
-    lower_resolution(imgs_path,imgsave,xmls_path,xmlsave,
-                     save_cls=save_cls,minbox_edge=minbox_edge,
-                     minshape=minshape, maxshape=maxshape,is_copy_small=True,is_delete=False)
+  
+    lower_resolution(
+        imgs_path, imgsave, xmls_path, xmlsave,
+        save_cls=save_cls, minbox_edge=minbox_edge,
+        minshape=minshape, maxshape=maxshape,
+        is_copy_small=True, is_delete=False
+    )
 
 
 if __name__=='__main__':

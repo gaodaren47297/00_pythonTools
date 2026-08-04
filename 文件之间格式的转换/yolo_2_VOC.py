@@ -130,33 +130,24 @@ def main():
            image_path:图片路径
            classes： 索引对应的类别
        """
-    src_imgdir=rf"C:\Users\13777\Desktop\2472RGB\person_LLVIP_INRIAPerson_ok0408\val\images"
-    src_labeldir=src_imgdir.replace("images","labels",)
-    tar_dir=src_imgdir.replace("images","xmls",)
+
 
 
     classes =["gai"] # 类别名称       classes = ['vehicle','people']    #  'vehicle','people'
     classes = ['bullet', 'bullet_1','bullet_2','target']
     classes = ['fire', 'smoke',]
     classes = ['lighthouse', ]
-    classes = ['Other_Ship', 'Passenger_Ship','Other_Ship','Cargo_Ship','offshore_platforms','buoy','Other_Ship','Fishing_Ship','floater']
-    classes= ['person', 'drone','balloon','target']
-    #
-    # classes = ['bulk carrier','canoe', 'container ship', 'fishing boat', 'liner', 'sailboat', 'warship', ]
-    # classes = ['Boat', 'Buoy', 'Person', 'Vessel', 'Warship',  ]
-    # classes = ['Boat', 'Unidentified', 'Vessel', 'Warship', 'bulk-ship', 'container-ship' ,"tanker-ship"]
-    # classes = ['large-passenger', ]
-    # classes = ['0', 'CARGO-ALL', 'buoy', 'container', 'cruise', 'cruise ship' ,"fish-boat","obstacle","Warship"]
-    # classes = ['Passenger_ship', 'bulk-ship', 'container-ship', 'military-ship', 'motor-ship', 'offshore-ship' ,"sailing-ship","tanker-ship","unidentified"]
-    # classes = ['Unidentified', 'bulk-ship', 'container-ship', 'motor-ship', 'small motor-ship',"tanker-ship"]
-    # classes = ['bulk carrier', 'canoe', 'container ship', 'fishing boat', 'liner',"sailboat","warship"]
+    classes= ['person', 'drone','balloon','target']    #2472RGB数据集的类别名称
+    # classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
+    src_imgdir=rf"/home/gp/桌面/2472_target/0000/images/"
+    src_labeldir=src_imgdir.replace("images","labels",)
+    tar_dir=src_imgdir.replace("images","xmls",)
 
     parser = argparse.ArgumentParser()
     parser.add_argument('--imagesdir', default=src_imgdir,
                         help='the dir to img')
     parser.add_argument('--txtdir', type=str, default=src_labeldir,
                         help='yolo txt path')
-    # parser.add_argument('--classes', type=list, default=["head", ],
     parser.add_argument('--classes', type=list, default=classes,
                         help="the class of each classindex present")
     parser.add_argument('--savedir', type=str, default=tar_dir,

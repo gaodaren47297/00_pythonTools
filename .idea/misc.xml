@@ -3,7 +3,7 @@
   <component name="Black">
     <option name="sdkName" value="Python 3.10 (tiredDrive)" />
   </component>
-  <component name="ProjectRootManager" version="2" project-jdk-name="D:\APP_pro\Miniforge\AZJ\envs\yolo" project-jdk-type="Python SDK" />
+  <component name="ProjectRootManager" version="2" project-jdk-name="any" project-jdk-type="Python SDK" />
   <component name="PyPackaging">
     <option name="earlyReleasesAsUpgrades" value="true" />
   </component>

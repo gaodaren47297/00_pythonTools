@@ -70,7 +70,6 @@ def process_single_video(file, path, savedir, stride, prefix, suffix):
         if not cap.isOpened():
             raise RuntimeError(f"Cannot open video: {path}")
 
-    num = 1
     imgdir = os.path.join(savedir, file.split('.')[0])
     os.makedirs(imgdir, exist_ok=True)
     frames = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
@@ -81,7 +80,7 @@ def process_single_video(file, path, savedir, stride, prefix, suffix):
         if not ret:
             break
         if framecount % stride == 0:
-            imgname = prefix + os.path.basename(file).split('.')[0] +'_'+str(num).zfill(5) + suffix + '.jpg'
+            imgname = prefix + os.path.basename(file).split('.')[0] +'_'+str(framecount).zfill(6) + suffix + '.jpg'
             imgpath = os.path.join(imgdir, imgname)
             # 使用支持中文路径的保存方式
             try:
@@ -93,7 +92,6 @@ def process_single_video(file, path, savedir, stride, prefix, suffix):
                     cv2.imwrite(imgpath, frame)
                 except Exception as e2:
                     print(f"Error: Both methods failed to save image {imgpath}: {e2}")
-            num += 1
         framecount += 1
 
     cap.release()
@@ -135,13 +133,13 @@ def video2img(dir, savedir, stride=1, prefix=None, suffix=None, max_workers=4):
                 print(f"Error processing {file}: {e}")
 
 def main():
-    videodir = r"F:\2472\第二次实射采集\data_test\35mm"
-    videodir = r"F:\2472\第二次实射采集\output\result__127mm_400m_first_long_2026-04-16 17-16-51_20260514_094404.mp4"
-    videodir = r"F:\2472\第二次实射采集\data_test\127mm-400m"
+    import os
+    videodir = rf'/home/gp/0workspace/01project/CSY2472/第二次实射采集与结果/202604_IR_MiaoJu/20260418_IR_35mm_100m_CheShooting _KongZha//record_ir_4k_20260418_141659.mp4'
+    # savedir = os.path.basename(videodir)
     # 设置保存目录为视频所在目录，或者指定其他目录
     savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir
     # max_workers 可以根据你的CPU核心数或磁盘IO性能进行调整
-    video2img(videodir, savedir, stride=1, max_workers=6)
+    video2img(videodir, savedir, stride=1, max_workers=10)
 
 if __name__ == '__main__':
     main()

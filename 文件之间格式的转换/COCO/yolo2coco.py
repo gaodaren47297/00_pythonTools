@@ -7,16 +7,16 @@ import argparse
 
 # classes = ['aeroplane', 'bicycle', 'bird', 'boat', 'bottle', 'bus', 'car', 'cat', 'chair', 'cow', 'diningtable', 'dog', 'horse', 'motorbike', 'person', 'pottedplant', 'sheep', 'sofa', 'train', 'tvmonitor']
 
-# classes = ['person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat', 'traffic light',
-#            'fire hydrant', 'stop sign', 'parking meter', 'bench', 'bird', 'cat', 'dog', 'horse', 'sheep', 'cow',
-#            'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella', 'handbag', 'tie', 'suitcase', 'frisbee',
-#            'skis', 'snowboard', 'sports ball', 'kite', 'baseball bat', 'baseball glove', 'skateboard', 'surfboard',
-#            'tennis racket', 'bottle', 'wine glass', 'cup', 'fork', 'knife', 'spoon', 'bowl', 'banana', 'apple',
-#            'sandwich', 'orange', 'broccoli', 'carrot', 'hot dog', 'pizza', 'donut', 'cake', 'chair', 'couch',
-#            'potted plant', 'bed', 'dining table', 'toilet', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
-#            'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase', 'scissors', 'teddy bear',
-#            'hair drier', 'toothbrush']
-classes = ['car']
+classes = ['person', 'bicycle', 'car', 'motorcycle', 'airplane', 'bus', 'train', 'truck', 'boat', 'traffic light',
+           'fire hydrant', 'stop sign', 'parking meter', 'bench', 'bird', 'cat', 'dog', 'horse', 'sheep', 'cow',
+           'elephant', 'bear', 'zebra', 'giraffe', 'backpack', 'umbrella', 'handbag', 'tie', 'suitcase', 'frisbee',
+           'skis', 'snowboard', 'sports ball', 'kite', 'baseball bat', 'baseball glove', 'skateboard', 'surfboard',
+           'tennis racket', 'bottle', 'wine glass', 'cup', 'fork', 'knife', 'spoon', 'bowl', 'banana', 'apple',
+           'sandwich', 'orange', 'broccoli', 'carrot', 'hot dog', 'pizza', 'donut', 'cake', 'chair', 'couch',
+           'potted plant', 'bed', 'dining table', 'toilet', 'tv', 'laptop', 'mouse', 'remote', 'keyboard', 'cell phone',
+           'microwave', 'oven', 'toaster', 'sink', 'refrigerator', 'book', 'clock', 'vase', 'scissors', 'teddy bear',
+           'hair drier', 'toothbrush']
+# classes = ['car']
 
 parser = argparse.ArgumentParser()
 #************ COCO128
@@ -30,13 +30,11 @@ parser = argparse.ArgumentParser()
 # parser.add_argument('--save_path', type=str,default=fr'F:\310P\COCO2017_yolo\instances_train2017.json', help="if not split the dataset, give a path to a json file")
 
 # ****************************** Data_car_coco
-parser.add_argument('--image_path', default=fr'F:\01project\FanWuDaoYin\tiny_target_detect\data_car_coco\images\train',type=str, help="path of images")
-parser.add_argument('--label_path', default=fr'F:\01project\FanWuDaoYin\tiny_target_detect\data_car_coco\labels\train',type=str, help="path of labels .txt")
-parser.add_argument('--save_path', type=str,default=fr'F:\01project\FanWuDaoYin\tiny_target_detect\data_car_coco\instances_train.json', help="if not split the dataset, give a path to a json file")
+parser.add_argument('--image_path', default=fr'F:\coco128\images\train2017',type=str, help="path of images")
+parser.add_argument('--label_path', default=fr'F:\coco128\labels\train2017',type=str, help="path of labels .txt")
+parser.add_argument('--save_path', type=str,default=fr'F:\coco128\annotations\coco128.json', help="if not split the dataset, give a path to a json file")
 
-
-
-parser.add_argument('--image_id_type', type=str,default=fr'int', help="image_id type：int means  94257,while str means '00094257' ")
+parser.add_argument('--image_id_type', type=str,default=fr'str', help="image_id type：int means  94257,while str means '00094257' ")
 arg = parser.parse_args()
 
 def yolo2coco(arg):

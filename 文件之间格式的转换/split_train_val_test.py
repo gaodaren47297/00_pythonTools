@@ -79,6 +79,7 @@ def split_data(paired_files: List[Tuple[str, str]],
 
         # 创建子目录（如save_dir/train/images, save_dir/train/labels）
         img_save_dir = os.path.join(save_dir, split_name, 'images')
+
         label_save_dir = os.path.join(save_dir, split_name, 'xmls')
         os.makedirs(img_save_dir, exist_ok=True)
         os.makedirs(label_save_dir, exist_ok=True)
@@ -96,7 +97,7 @@ def split_data(paired_files: List[Tuple[str, str]],
 def main():
     # -------------------------- 请在这里修改参数 --------------------------
 
-    img_dir = fr"C:\Users\13777\Desktop\2526IR\datasets_IRshhip\IRship_noUse\1.v1i.yolov8_label_notGood\images"  # 存放图片的文件夹路径
+    img_dir = fr"C:\Users\13777\Desktop\2472_shootTarget\OSU_Color_Thermal_Databas\images"  # 存放图片的文件夹路径
     label_dir = img_dir.replace('images', 'xmls')  # 存放标签的文件夹路径
     save_dir = img_dir.replace(r'\images', '')  # 划分后数据的保存路径
     train_ratio = 0.75  # 训练集比例
