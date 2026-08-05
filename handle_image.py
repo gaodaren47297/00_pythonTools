@@ -528,25 +528,23 @@ def main():
     '''-------统一文件名：img000XX.jpg-----------'''
     # time.sleep(2)
 
-    img_dir = fr"C:\Users\13777\Desktop\2472_shootTarget\OSU_Color_Thermal_Databas\00009\images"
+    img_dir = fr"D:\2472_shootTarget\20260730rgb_needlabel\OK\images"
     xml_dir =  img_dir.replace("images","xmls")
-    rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=7,prefix='09',suffix="",delete_src=True)
+    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=7,prefix='09',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/target_OK/val/images/"
+    img_dir = rf"D:\2472_shootTarget\20260730rgb_needlabel\tempB\images"
     xml_dir =img_dir.replace('images','labels')
-    tardir=img_dir.replace('images','labels')
-    # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
-    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
-    # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=True)
-    # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=True)
+    tardir=xml_dir.replace('images','labels')
+    # select_imgby_label(img_dir,xml_dir,tardir,is_delete=True)
+    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=True)
+    delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
+    delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
-
-
-    A=R'F:\2526\project_RGBship\dataset_RGB\2526_RGBship_parts20260424\train\images'
-    B=Rf'D:\2526RGB\dataset_20260605_184347parts\dataset\images'
+    A=R'D:\2472_shootTarget\ZhuLong\images _similar0'
+    B=Rf'D:\2472_shootTarget\ZhuLong\ZhuLong_images_1'
 
     # delimgA_byimgB(A,B)
 

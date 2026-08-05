@@ -133,13 +133,12 @@ def video2img(dir, savedir, stride=1, prefix=None, suffix=None, max_workers=4):
                 print(f"Error processing {file}: {e}")
 
 def main():
-    import os
-    videodir = rf'/home/gp/0workspace/01project/CSY2472/第二次实射采集与结果/202604_IR_MiaoJu/20260418_IR_35mm_100m_CheShooting _KongZha//record_ir_4k_20260418_141659.mp4'
-    # savedir = os.path.basename(videodir)
+    videodir = rf'D:\2472_shootTarget\ZhuLong'
+    savedir=videodir+"_images"
     # 设置保存目录为视频所在目录，或者指定其他目录
-    savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir
+    # savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir
     # max_workers 可以根据你的CPU核心数或磁盘IO性能进行调整
-    video2img(videodir, savedir, stride=1, max_workers=10)
+    video2img(videodir, savedir, stride=1,max_workers=10)
 
 if __name__ == '__main__':
     main()

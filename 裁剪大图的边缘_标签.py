@@ -225,13 +225,13 @@ def process_single_pair(image_path, label_path, args, output_dir):
 def main():
 
 
-    image=r"C:\Users\Administrator\Desktop\bullet_gaiV1\dataset_20250822_151615_yolo\images"
-    label=r"C:\Users\Administrator\Desktop\bullet_gaiV1\dataset_20250822_151615_yolo\xmls"   #None  只处理图片
+    image=r"D:\2472_shootTarget\0729new\drone_20260729\temp\images"
+    label=image.replace("images","labels")   #None  只处理图片
 
     top=bottom=0
-    left =right=840
+    left =right=70
 
-    output_dir=r'C:\Users\Administrator\Desktop\bullet_gaiV1\dataset_20250822_151615_yolo\cropped_images'
+    output_dir=image.replace("images","crop")  
 
     args = parse_args(image,left,top,right,bottom,output_dir,label=label)
 

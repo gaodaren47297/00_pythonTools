@@ -164,10 +164,10 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
     # 新增需求：统计 < 20 像素的框，按 5 像素步长分区
     # -----------------------------------------------------------------
     print("\n"+"="*40)
-    print("🔍 极小目标 (< 20 像素) 细粒度统计")
+    print("🔍 极小目标  细粒度统计")
     print("-" * 40)
     
-    bins_small = [0, 5, 10, 15, 20]
+    bins_small = [0, 5, 8, 10, 15, 20]
     small_boxes = short_sides[short_sides < 20]
     small_total = len(small_boxes)
     
@@ -184,60 +184,109 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
             pct_total = (count / total_boxes) * 100 
             pct_small = (count / small_total) * 100 if small_total > 0 else 0
             print(f"  {interval_str} {count:>6} 个 | 占全体: {pct_total:>5.2f}% | 占极小目标: {pct_small:>5.2f}%")
+
+        # 供后续统一绘图使用（同一窗口）
+        counts_small = counts
+        bin_centers_small = 0.5 * (np.array(bins_small[:-1]) + np.array(bins_small[1:]))
+        bar_widths_small = [(bins_small[i + 1] - bins_small[i]) * 0.8 for i in range(len(bins_small) - 1)]
             
     print("="*40)
     
-    # 绘制直方图
-    plt.figure(figsize=(12, 6))
-    bins_num = min(100, max(20, total_boxes // 100))
-    counts_hist, bins_hist, patches = plt.hist(
-        short_sides, bins=bins_num, color='#4C72B0', edgecolor='black', alpha=0.8
+    # -----------------------------------------------------------------
+    # 新增需求：统计 >= 20 像素的框，按 10 像素步长分区
+    # -----------------------------------------------------------------
+    print("\n" + "="*40)
+    print("📐 中大目标 (>= 20 像素) 按 10 像素步长统计")
+    print("-" * 40)
+
+    large_boxes = short_sides[short_sides >= 20]
+    large_total = len(large_boxes)
+
+    if large_total == 0:
+        print("🎉 没有检测到短边 >= 20 像素的框。")
+    else:
+        # 动态生成 bins：从 20 开始，步长 10，到最大值向上取整
+        max_val = float(np.max(large_boxes))
+        upper = int(np.ceil(max_val / 10.0) * 10)
+        bins_large = list(range(20, upper + 10, 10))
+        if len(bins_large) < 2:
+            bins_large = [20, upper + 10]
+
+        print(f"短边 >= 20 像素的总数: {large_total} 个 (占总体 {large_total/total_boxes*100:.2f}%)")
+        print("区间分布详情:")
+
+        counts_large, _ = np.histogram(large_boxes, bins=bins_large)
+        for i in range(len(counts_large)):
+            interval_str = f"[{bins_large[i]:>3}, {bins_large[i+1]:>3}) 像素:"
+            count = int(counts_large[i])
+            pct_total = (count / total_boxes) * 100
+            pct_large = (count / large_total) * 100 if large_total > 0 else 0
+            print(f"  {interval_str} {count:>6} 个 | 占全体: {pct_total:>5.2f}% | 占中大目标: {pct_large:>5.2f}%")
+
+        # 供后续统一绘图使用（同一窗口）
+        bin_centers_large = 0.5 * (np.array(bins_large[:-1]) + np.array(bins_large[1:]))
+        bar_width_large = 8.0  # 条形宽度（像素），略小于步长留间隙
+
+    print("="*40)
+    
+    # 将 <20 与 >=20 的统计结果合并为一张图（替代原第三张图）
+    merged_bins = bins_small.copy()
+    merged_counts = []
+    if small_total > 0:
+        merged_counts.extend(list(counts_small))
+    else:
+        merged_counts.extend([0] * (len(bins_small) - 1))
+
+    if large_total > 0:
+        # 去掉重复边界 20，拼接 >=20 的 bins
+        merged_bins.extend(bins_large[1:])
+        merged_counts.extend(list(counts_large))
+
+    merged_bins = np.array(merged_bins, dtype=float)
+    merged_counts = np.array(merged_counts, dtype=float)
+    merged_centers = 0.5 * (merged_bins[:-1] + merged_bins[1:])
+    merged_widths = (merged_bins[1:] - merged_bins[:-1]) * 0.85
+
+    fig, ax = plt.subplots(figsize=(13, 7))
+    colors = ['#C44E52' if c < 20 else '#55A868' for c in merged_centers]
+    bars = ax.bar(
+        merged_centers,
+        merged_counts,
+        width=merged_widths,
+        color=colors,
+        edgecolor='black',
+        alpha=0.85
     )
 
-    # 在每个柱子上方显示数量（数量为 0 的不标）
-    bin_centers = 0.5 * (bins_hist[:-1] + bins_hist[1:])
-    for x, c in zip(bin_centers, counts_hist):
-        if c <= 0:
-            continue
-        plt.text(
-            x, c,
-            str(int(c)),
-            ha='center', va='bottom',
-            fontsize=7, rotation=90
-        )
+    for x, c in zip(merged_centers, merged_counts):
+        if c > 0:
+            ax.text(x, c, str(int(c)), ha='center', va='bottom', fontsize=8, rotation=0)
 
-    # 给顶部留一点空间，避免数字被裁切
-    ymax = counts_hist.max() if len(counts_hist) else 0
-    plt.ylim(0, ymax * 1.15 if ymax > 0 else 1)
-
-    plt.title(f"Distribution of Box Short Sides (Scaled Long Edge: {target_long_edge}px)", fontsize=14)
-    plt.xlabel("Short Side Length (pixels)", fontsize=12)
-    plt.ylabel("Frequency (Number of Boxes)", fontsize=12)
-    plt.grid(axis='y', linestyle='--', alpha=0.7)
-
+    ymax = merged_counts.max() if len(merged_counts) else 0
+    ax.set_ylim(0, ymax * 1.15 if ymax > 0 else 1)
     median_val = np.median(short_sides)
-    plt.axvline(median_val, color='red', linestyle='dashed', linewidth=2, label=f'Median: {median_val:.1f}')
+    ax.axvline(median_val, color='red', linestyle='dashed', linewidth=2, label=f'Median: {median_val:.1f}')
+    ax.axvline(20, color='orange', linestyle='dotted', linewidth=2, label='Split: 20px')
 
-    if small_total > 0:
-        plt.axvline(20, color='orange', linestyle='dotted', linewidth=2, label='Small Obj Limit (<20px)')
+    ax.set_title(f"Merged Distribution of Box Short Sides (Scaled Long Edge: {target_long_edge}px)", fontsize=14)
+    ax.set_xlabel("Short Side Length (pixels)")
+    ax.set_ylabel("Frequency (Number of Boxes)")
+    ax.grid(axis='y', linestyle='--', alpha=0.7)
 
-    # 每隔 3 列取一个刻度位置和标签
-    step = 3
-    selected_ticks = bin_centers[::step]
-    selected_labels = [f"{bins_hist[i]:.1f}" for i in range(0, len(bins_hist)-1, step)]
+    # 刻度以所有边界显示，便于看每个分箱
+    ax.set_xticks(merged_bins)
+    ax.set_xticklabels([f"{int(b)}" if float(b).is_integer() else f"{b}" for b in merged_bins],
+                       rotation=45, ha='right', fontsize=9)
 
-    # 自定义 X 轴刻度
-    plt.xticks(selected_ticks, selected_labels, rotation=45, ha='right', fontsize=9)
-
-    plt.legend()
+    ax.legend()
     plt.tight_layout()
     plt.show()
 
 def main():
     # ⚠️ 配置你的参数
-    DATASET_DIR = r'/home/gp/0workspace/01project/CSY2472/project_IR_shootingTargt/datasets_IR/new_irok/'  # 替换为你的数据集根目录
+    DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/balloon_OK"  # 替换为你的数据集根目录
     TARGET_LONG_EDGE = 640  # 将每张图片的长边等比例缩放至该像素大小
-    TARGET_SPLITS = None  # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
+    TARGET_SPLITS =  None  # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
 
     analyze_yolo_box_short_sides_with_long_edge(DATASET_DIR, TARGET_LONG_EDGE, TARGET_SPLITS)
 

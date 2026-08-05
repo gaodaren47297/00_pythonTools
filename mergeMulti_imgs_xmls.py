@@ -234,11 +234,12 @@ def resize_and_merge_images(image_paths, label_paths, N, output_image_path, outp
 def main():
 
     label_format = "yolo"  # "voc" 或 "yolo"
-    img_dir = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/target_20260723ok/val/images"
+    img_dir = fr"D:\2472_shootTarget\0729new\target_20260729ok\val\images"
     label_dir = img_dir.replace("images", "xmls" if label_format == "voc" else "labels")
-    save_dir =fr"/home/gp/桌面/test" # 合并后的数据保存路径
-    num_per_image = [16,9]  # 随机选择几张图/home/gp/0workspace/01project/CSY2472/project_gai/imgsmerged/train片合并成一张
-    min_size=6   # box的尺寸下线，小于该尺寸就会被过滤掉
+    save_dir =img_dir.replace("val\images","images_merge") # 合并后的数据保存路径
+    save_dir =fr"D:\2472_shootTarget\0729new\target_20260729ok"
+    num_per_image = [4,9]  # 随机选择几张图/home/gp/0workspace/01project/CSY2472/project_gai/imgsmerged/train片合并成一张
+    min_size=5   # box的尺寸下线，小于该尺寸就会被过滤掉
     target_size=640   #合并图的尺寸
 
     img_paths = [os.path.join(img_dir, img_name) for img_name in os.listdir(img_dir)]
@@ -273,8 +274,8 @@ def main():
         elif "test" in img_dir:
             dir_ = "test"
 
-        img_savedir = os.path.join(save_dir, "imagesmerged", dir_)
-        label_savedir = os.path.join(save_dir, "xmlsmerged" if label_format == "voc" else "labelsmerged", dir_)
+        img_savedir = os.path.join(save_dir, "images_merged", dir_)
+        label_savedir = os.path.join(save_dir, "xmls_merged" if label_format == "voc" else "labels_merged", dir_)
         os.makedirs(img_savedir, exist_ok=True)
         os.makedirs(label_savedir, exist_ok=True)
         imgsave_path = os.path.join(img_savedir, img_save_name)
