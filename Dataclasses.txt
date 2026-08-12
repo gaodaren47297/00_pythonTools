@@ -1,1 +1,5 @@
-dummy
+Passenger_Ship
+Cargo_Ship
+Other_Ship
+buoy
+JunJian

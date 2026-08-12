@@ -86,10 +86,10 @@ if __name__ == '__main__':
     # 类别映射（根据你的数据集修改）
     # classes = ['fire', 'smoke','person','car']  #  'vehicle','people'
     # classes = ['person', 'drone','balloon','target']  #  2472
-    # classes = ['Cargo_Ship', 'Other_Ship', 'Passenger_Ship', 'JunJian', 'buoy', ]  # 2526-IR-ship数据集的类别名称
-    classes=["person"]  # 2472-IR-shootingTarget
+    classes = ['Cargo_Ship', 'Other_Ship', 'Passenger_Ship', 'JunJian', 'buoy', ]  # 2526-IR-ship数据集的类别名称
+    # classes=["person"]  # 2472-IR-shootingTarget
 
-    xml_dir=rf"C:\Users\13777\Desktop\2472_shootTarget\OSU_Color_Thermal_Databas\val\xmls"
+    xml_dir=rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/merge/RGBship_parts20260424__merged/xmls"
     if 'images' in xml_dir:
         xml_dir=xml_dir.replace("images","xmls")
 

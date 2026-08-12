@@ -516,9 +516,46 @@ def replace_cls_in_xml(srcdir, srccls: str=None, tarcls: str=None, tardir=None, 
 
 
 
+def delete_images_contain_keywords(dir_path: str,key_words:str):
+    """删除目录中文件名含「复件」的图片"""
+    img_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
+    count = 0
+    for name in os.listdir(dir_path):
+        if key_words not in name:
+            continue
+        if not name.lower().endswith(img_exts):
+            continue
+        path = os.path.join(dir_path, name)
+        if not os.path.isfile(path):
+            continue
+        os.remove(path)
+        count += 1
+        print(f'已删除: {path}')
+    print(f'共删除 {count} 张含「{key_words}」的图片')
 
+def select_fromA_byB(Adir, Bdir, Cdir=None):
+    """
+    根据 A 中的图片名，从 B 中挑选同名文件。
+    - Cdir 有值：复制到 C
+    - Cdir 为 None：用 B 覆盖 A 中同名文件
+    """
+    img_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
+    Aimgs = [
+        f for f in os.listdir(Bdir)
+        if os.path.isfile(os.path.join(Bdir, f)) and f.lower().endswith(img_exts)
+    ]
+    tardir = Cdir if Cdir is not None else Bdir
+    if Cdir is not None:
+        os.makedirs(Cdir, exist_ok=True)
 
-
+    count = 0
+    for name in tqdm(Aimgs):
+        Apath = os.path.join(Adir, name)
+        if not os.path.isfile(Apath):
+            continue
+        shutil.copy2(Apath, os.path.join(tardir, name))
+        count += 1
+    print(f'共挑选 {count} 个同名文件')
 
 def main():
     ''' ------------------修改图片的后缀名为.jpg---------------------- '''
@@ -533,18 +570,18 @@ def main():
     # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=7,prefix='09',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = rf"D:\2472_shootTarget\20260730rgb_needlabel\tempB\images"
+    img_dir = rf"/home/gp/桌面/2472_target/20260810person/images"
     xml_dir =img_dir.replace('images','labels')
     tardir=xml_dir.replace('images','labels')
     # select_imgby_label(img_dir,xml_dir,tardir,is_delete=True)
     # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=True)
-    delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
-    delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
+    # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
+    # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
-    A=R'D:\2472_shootTarget\ZhuLong\images _similar0'
-    B=Rf'D:\2472_shootTarget\ZhuLong\ZhuLong_images_1'
+    A=fr'/home/gp/桌面/2472_target/need—label/20260730/images'
+    B=rf'/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/20260727RGBok/train/images/'
 
     # delimgA_byimgB(A,B)
 
@@ -564,7 +601,15 @@ def main():
     cls = ['1', '2', '3', '4', '5', '6']
     # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
 
+    # 删除文件名中包含关键字的图片文件
+    dir=fr'/home/gp/桌面/2472_target/20260810person'
+    key_word=fr'复件'
+    # delete_images_contain_keywords(dir,key_word)
 
+    A=fr"/home/gp/桌面/2472_target/need—label/20260730/images"
+    B=fr"/home/gp/桌面/filter/ZhuLong_images_1/"
+    C=fr'/home/gp/桌面/2472_target/need—label/20260730/imagessrc/'
+    select_fromB_byA(A,B,C)
 
 if __name__=='__main__':
     main()

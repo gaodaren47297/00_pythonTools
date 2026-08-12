@@ -284,9 +284,11 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
 
 def main():
     # ⚠️ 配置你的参数
-    DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/balloon_OK"  # 替换为你的数据集根目录
-    TARGET_LONG_EDGE = 640  # 将每张图片的长边等比例缩放至该像素大小
-    TARGET_SPLITS =  None  # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
+    DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/balloon_OK"  # 2472rgb
+    DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_IR_shootingTargt/datasets_IR/20260727IRok_merged"  # 2472IR
+    DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/merge/RGBship_parts20260424__merged"  # 2526RGB
+    TARGET_LONG_EDGE = 960  # 将每张图片的长边等比例缩放至该像素大小
+    TARGET_SPLITS =  None    # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
 
     analyze_yolo_box_short_sides_with_long_edge(DATASET_DIR, TARGET_LONG_EDGE, TARGET_SPLITS)
 

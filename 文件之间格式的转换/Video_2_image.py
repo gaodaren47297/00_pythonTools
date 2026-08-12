@@ -133,7 +133,7 @@ def video2img(dir, savedir, stride=1, prefix=None, suffix=None, max_workers=4):
                 print(f"Error processing {file}: {e}")
 
 def main():
-    videodir = rf'D:\2472_shootTarget\ZhuLong'
+    videodir = rf'/home/gp/桌面/20260810/'
     savedir=videodir+"_images"
     # 设置保存目录为视频所在目录，或者指定其他目录
     # savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir

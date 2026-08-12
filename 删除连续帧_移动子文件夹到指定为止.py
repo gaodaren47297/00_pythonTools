@@ -69,8 +69,8 @@ def delete_frames(inpudir,save_path=None,interval=15,space=""):
     filepaths.set_description(desc=f"{space}删除进度：")
 
 def main():
-    path=rf'D:\2472_shootTarget\ZhuLong_images'
-    savedir=path+"_1"
+    path=rf'/home/gp/桌面/20260810/_images/'
+    savedir=path
 
     #删除连续帧的图像，每隔15帧保存一张，
     # save_path为None则在原目录删除，save_path不为None则移动到指定目录

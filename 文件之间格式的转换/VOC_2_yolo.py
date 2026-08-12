@@ -515,14 +515,14 @@ def main():
     classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
 
     src_imgdir=rf"D:\2526IR\datasets_IRshhip\LWIR_meting_Antwerp_ok\val\xmls"
-    src_labeldir=rf"D:\2526RGB\argument_operateDta\buoy_argument\buoy_merged\xmls"
+    src_labeldir=rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/merge/RGBship_parts20260424__merged/xmls"
     tar_dir=rf"/home/gp/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/xmls"
 
 
 
     get_clsname_by_xml(src_labeldir,)     #通过xml标签统计类别名称
 
-    from handle_image import replace_cls_in_xml
+    # from handle_image import replace_cls_in_xml
     # replace_cls_in_xml(src_labeldir,)    #
     # get_clsname_by_xml(src_labeldir)
 
