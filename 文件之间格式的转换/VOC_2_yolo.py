@@ -515,7 +515,7 @@ def main():
     classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
 
     src_imgdir=rf"D:\2526IR\datasets_IRshhip\LWIR_meting_Antwerp_ok\val\xmls"
-    src_labeldir=rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/merge/RGBship_parts20260424__merged/xmls"
+    src_labeldir=rf"/home/gp/桌面/2681火烟/fire/3K_已标注/xmls/"
     tar_dir=rf"/home/gp/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/xmls"
 
 

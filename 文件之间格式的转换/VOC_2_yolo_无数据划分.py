@@ -86,12 +86,15 @@ if __name__ == '__main__':
     # 类别映射（根据你的数据集修改）
     # classes = ['fire', 'smoke','person','car']  #  'vehicle','people'
     # classes = ['person', 'drone','balloon','target']  #  2472
-    classes = ['Cargo_Ship', 'Other_Ship', 'Passenger_Ship', 'JunJian', 'buoy', ]  # 2526-IR-ship数据集的类别名称
+    # classes = ['Cargo_Ship', 'Other_Ship', 'Passenger_Ship', 'JunJian', 'buoy', ]  # 2526-IR-ship数据集的类别名称
     # classes=["person"]  # 2472-IR-shootingTarget
+    classes=['balloon']   #2681
+    classes=['ship','fire',"smoke"]   #2681
 
-    xml_dir=rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/merge/RGBship_parts20260424__merged/xmls"
+
+    xml_dir=rf"/home/gp/桌面/2681火烟/fire/只标注了烟/xmls/"
     if 'images' in xml_dir:
         xml_dir=xml_dir.replace("images","xmls")
 
     output_dir=xml_dir.replace("xmls","labels")
-    batch_convert(xml_dir, output_dir,classes,box_short_edge=5)
+    batch_convert(xml_dir, output_dir,classes,box_short_edge=4)

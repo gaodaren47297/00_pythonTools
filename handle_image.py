@@ -58,7 +58,7 @@ def similar_judg(image1,image2,method:str="mse"):  #默认余弦相似度
 
 
 '''---------图片后缀名统一为.jpg---------'''
-def rename_suffix(dirPath: str):
+def rename_suffix(dir_path: str, quality: int = 95):
     def copyfile(imgPath, tarPath):
 
         # image=cv2.imdecode(np.fromfile(imgPath, dtype=np.uint8), cv2.IMREAD_UNCHANGED)   #读取中文路径
@@ -73,63 +73,60 @@ def rename_suffix(dirPath: str):
             w.write(data)
 
 
-    imgs =[i for i in os.listdir(dirPath) if os.path.isfile(dirPath+"\\"+i)]
-    imgs=tqdm(imgs)
-    for img in imgs :
-        name=os.path.splitext(img)[0]
-        imgPath = os.path.join(dirPath, img)
-        # 以以下内容结尾的，把后缀名换为.jpg
-        # if img.lower.endswith("crdownload") or img.endswith("webp") or img.endswith("xhscdn"):
-        if img.lower().endswith(("crdownload","webp","xhscdn","bmp",)) :
-            tarPath = os.path.join(dirPath, name+'.jpg')
-            # shutil.copyfile(imgPath, tarPath)
-            copyfile(imgPath, tarPath)
-            os.remove(imgPath)
-
-        elif img.lower().endswith(("gif",)):
-            from PIL import Image
-            tarPath = os.path.join(dirPath, name+ '.jpg')
-            gif = cv2.VideoCapture(imgPath)
-            # count=0
-            # while True:
-            ret, frame = gif.read()  # ret=True if it finds a frame else False. Since your gif contains only one frame, the next read() will give you ret=False
-            #     if not ret:
-            #         break
-            #     tarPath = os.path.join(dirPath, os.path.splitext(img)[0] + str(count) + '.jpg')
-            #     count += 1
-            cv2.imwrite(tarPath,frame)
-            gif.release()
-            os.remove(imgPath)
-            # cv2.imshow('',frame)
-            # cv2.waitKey(10000)
-            # img = Image.fromarray(frame)
-            # img = img.convert('RGB')
-            # img.show()
-        #找到第一个.，并把后面的内容改为后缀jpg
-        # elif img.count(".")>1 or not img.endswith(("jpg",'png',"jpeg")) :
-        #     index=img.find(".")
-        #     tarPath = os.path.join(dirPath, img[:index]+".jpg")
-        #     # shutil.copyfile(imgPath, tarPath)
-        #     copyfile(imgPath, tarPath)
-        #     os.remove(imgPath)
-        elif img.lower().endswith(('png',"jpeg")):
-            tarPath = os.path.join(dirPath, name+ ".jpg")
-            # shutil.copyfile(imgPath, tarPath)
-            copyfile(imgPath, tarPath)
-            os.remove(imgPath)
-
-        # 文件名中没有.的，加.jpg后缀
-        elif not img.find("."):
-            tarPath = os.path.join(dirPath, img+ ".jpg")
-            # shutil.copyfile(imgPath, tarPath)
-            copyfile(imgPath, tarPath)
-            os.remove(imgPath)
-        elif img.count('.')>1:
-            index=img.find(".")
-            tarPath = os.path.join(dirPath, img[:index]+'.jpg')
-            copyfile(imgPath, tarPath)
-            os.remove(imgPath)
-        imgs.set_description("统一图像后缀名进行：")
+    """把目录内图片后缀统一为 .jpg，并保存为真正的 JPEG。"""
+    known_exts = {".jpeg", ".png", ".bmp", ".webp", ".gif", ".crdownload", ".xhscdn"}
+    names = [
+        name for name in os.listdir(dir_path)
+        if os.path.isfile(os.path.join(dir_path, name))
+    ]
+    for name in tqdm(names, desc="统一图像后缀名"):
+        src = os.path.join(dir_path, name)
+        stem, ext = os.path.splitext(name)
+        ext = ext.lower()
+        if ext == ".jpg":
+            continue
+        # .JPG / .Jpeg 这类只改大小写，不重新编码
+        if ext == ".jpeg" or name.lower().endswith(".jpg"):
+            dst = os.path.join(dir_path, stem + ".jpg")
+            if os.path.abspath(src) != os.path.abspath(dst):
+                if os.path.exists(dst):
+                    print(f"目标已存在，已跳过: {name}")
+                    continue
+                os.replace(src, dst)
+            continue
+        if ext in known_exts:
+            out_stem = stem
+        elif ext == "":
+            out_stem = name
+        elif name.count(".") > 1:
+            out_stem = name[:name.find(".")]
+        else:
+            continue
+        dst = os.path.join(dir_path, out_stem + ".jpg")
+        if os.path.exists(dst):
+            print(f"目标已存在，已跳过: {name}")
+            continue
+        data = np.fromfile(src, dtype=np.uint8)
+        image = cv2.imdecode(data, cv2.IMREAD_UNCHANGED)
+        if image is None and ext == ".gif":
+            cap = cv2.VideoCapture(src)
+            ok, image = cap.read()
+            cap.release()
+            if not ok:
+                image = None
+        if image is None:
+            print(f"无法解码，已跳过: {name}")
+            continue
+        if image.ndim == 2:
+            image = cv2.cvtColor(image, cv2.COLOR_GRAY2BGR)
+        elif image.shape[2] == 4:
+            image = cv2.cvtColor(image, cv2.COLOR_BGRA2BGR)
+        ok, buf = cv2.imencode(".jpg", image, [int(cv2.IMWRITE_JPEG_QUALITY), quality])
+        if not ok:
+            print(f"编码失败，已跳过: {name}")
+            continue
+        buf.tofile(dst)
+        os.remove(src)
 
 
 '''-------将图片名统一为img00xxx.jpg 格式----------'''
@@ -432,7 +429,7 @@ def select_imgTxt_by_cls(imgdir, labeldir,tardir, cls:list,suffix='.txt',del_src
     cls=[ str(c) for c in cls]    #将cls列表中的元素转换为字符串
     count = 0    #统计符合条件的图片数量
     #创建目标文件夹
-    tarimgdir=os.path.join(tardir,'imgs')
+    tarimgdir=os.path.join(tardir,'images')
     tarlabeldir=os.path.join(tardir,'labels')
     os.makedirs(tarimgdir,exist_ok=True)
     os.makedirs(tarlabeldir,exist_ok=True)
@@ -557,31 +554,145 @@ def select_fromA_byB(Adir, Bdir, Cdir=None):
         count += 1
     print(f'共挑选 {count} 个同名文件')
 
+#一次更换一种类别
+def replace_cls_in_yolo(srcdir, srccls=1, tarcls=0, tardir=None):
+    """
+    把 YOLO txt 中类别 srccls 改成 tarcls。
+    tardir 为 None 时原地覆盖；指定则写到 tardir。
+    """
+    srccls, tarcls = str(srccls), str(tarcls)
+    if tardir is not None:
+        os.makedirs(tardir, exist_ok=True)
+
+    txts = [
+        f for f in os.listdir(srcdir)
+        if f.lower().endswith('.txt') and os.path.isfile(os.path.join(srcdir, f))
+        and f != 'classes.txt'
+    ]
+    file_count, box_count = 0, 0
+    for name in tqdm(txts):
+        srcpath = os.path.join(srcdir, name)
+        with open(srcpath, 'r', encoding='utf-8') as f:
+            lines = f.readlines()
+
+        new_lines, changed = [], False
+        for line in lines:
+            parts = line.strip().split()
+            if len(parts) < 5:
+                new_lines.append(line)
+                continue
+            if parts[0] == srccls:
+                parts[0] = tarcls
+                changed = True
+                box_count += 1
+            new_lines.append(' '.join(parts) + '\n')
+
+        if not changed:
+            continue
+        outpath = os.path.join(tardir if tardir else srcdir, name)
+        with open(outpath, 'w', encoding='utf-8') as f:
+            f.writelines(new_lines)
+        file_count += 1
+    print(f'共修改 {file_count} 个文件，{box_count} 个 box：{srccls} -> {tarcls}')
+
+#一次多个类别：使用字典
+def replace_cls_in_yolo_map(srcdir, cls_map: dict, tardir=None):
+    """cls_map 例如 {1: 0, 2: 0}，把 1 和 2 都改成 0。"""
+    cls_map = {str(k): str(v) for k, v in cls_map.items()}
+    if tardir is not None:
+        os.makedirs(tardir, exist_ok=True)
+
+    txts = [
+        f for f in os.listdir(srcdir)
+        if f.lower().endswith('.txt') and os.path.isfile(os.path.join(srcdir, f))
+        and f != 'classes.txt'
+    ]
+    file_count, box_count = 0, 0
+    for name in tqdm(txts):
+        srcpath = os.path.join(srcdir, name)
+        with open(srcpath, 'r', encoding='utf-8') as f:
+            lines = f.readlines()
+
+        new_lines, changed = [], False
+        for line in lines:
+            parts = line.strip().split()
+            if len(parts) < 5:
+                new_lines.append(line)
+                continue
+            if parts[0] in cls_map:
+                parts[0] = cls_map[parts[0]]
+                changed = True
+                box_count += 1
+            new_lines.append(' '.join(parts) + '\n')
+
+        if not changed:
+            continue
+        outpath = os.path.join(tardir if tardir else srcdir, name)
+        with open(outpath, 'w', encoding='utf-8') as f:
+            f.writelines(new_lines)
+        file_count += 1
+    print(f'共修改 {file_count} 个文件，{box_count} 个 box')
+
+#递归目录：检查yolo标签是否越界超过目标类型数量
+def check_cls_out_of_range(label_dir, num_classes: int):
+    """
+    递归遍历 label_dir 中所有 YOLO txt 标签，找出类别越界（< 0 或 >= num_classes）的文件并打印。
+    :param label_dir:    标签文件根目录
+    :param num_classes:  合法类别总数，如 4 表示合法类别为 0~3
+    """
+    txts = [
+        os.path.join(root, f)
+        for root, dirs, files in os.walk(label_dir)
+        for f in files
+        if f.lower().endswith('.txt') and f != 'classes.txt'
+    ]
+    bad_files = []
+    for path in tqdm(txts):
+        with open(path, 'r', encoding='utf-8') as fp:
+            lines = fp.readlines()
+        for line in lines:
+            parts = line.strip().split()
+            if len(parts) < 5:
+                continue
+            try:
+                cls = int(float(parts[0]))
+            except ValueError:
+                bad_files.append((path, f'无法解析的类别值: {parts[0]}'))
+                break
+            if cls < 0 or cls >= num_classes:
+                bad_files.append((path, f'越界类别: {cls}'))
+                break
+
+    print(f'\n共检查 {len(txts)} 个文件，发现 {len(bad_files)} 个问题文件：')
+    for p, reason in bad_files:
+        print(f'  [{reason}]  {p}')
+
 def main():
     ''' ------------------修改图片的后缀名为.jpg---------------------- '''
-    src_imgdir = r"C:\Users\13777\Desktop\lighthouse_need_clean"
+    src_imgdir = r"/home/gp/下载/"
     # rename_suffix(src_imgdir)
 
     '''-------统一文件名：img000XX.jpg-----------'''
     # time.sleep(2)
 
-    img_dir = fr"D:\2472_shootTarget\20260730rgb_needlabel\OK\images"
-    xml_dir =  img_dir.replace("images","xmls")
-    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=7,prefix='09',suffix="",delete_src=True)
+    img_dir =  r"/home/gp/下载/"
+    xml_dir = None
+    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=5,prefix='Testback_',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = rf"/home/gp/桌面/2472_target/20260810person/images"
+    img_dir = rf"D:\00Workspace\fire\D-Fire\test_normal\temp_images"
+    xml_dir =fr"D:\00Workspace\fire\FASDD_CV\labels"
     xml_dir =img_dir.replace('images','labels')
-    tardir=xml_dir.replace('images','labels')
+    tardir=img_dir.replace('images','labels')
     # select_imgby_label(img_dir,xml_dir,tardir,is_delete=True)
-    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=True)
+    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
     # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
     # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
-    A=fr'/home/gp/桌面/2472_target/need—label/20260730/images'
-    B=rf'/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/20260727RGBok/train/images/'
+    A=fr'/home/gp/桌面/2472_target/0810person_filter/JPEGImages_noLabel/0000000000000000000000000/'
+    B=rf'/home/gp/桌面/2472_target/0810person_filter/JPEGImages_noLabel/images//'
 
     # delimgA_byimgB(A,B)
 
@@ -595,21 +706,36 @@ def main():
 
 
 
-    img_path = r'E:\01project\02project_motorcycle\transeDataV2\images\train2017permonth'
-    txt_path = r'E:\01project\02project_motorcycle\transeDataV2\labels\train2017permonth'
-    tar = r'C:\Users\EDY\Desktop\ttt'
-    cls = ['1', '2', '3', '4', '5', '6']
-    # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
 
     # 删除文件名中包含关键字的图片文件
     dir=fr'/home/gp/桌面/2472_target/20260810person'
     key_word=fr'复件'
     # delete_images_contain_keywords(dir,key_word)
 
-    A=fr"/home/gp/桌面/2472_target/need—label/20260730/images"
-    B=fr"/home/gp/桌面/filter/ZhuLong_images_1/"
+    A=fr"/home/gp/桌面/2472_target/20260720person_images"
+    B=fr"/home/gp/桌面/2472_target/20260720person_images_selected"
     C=fr'/home/gp/桌面/2472_target/need—label/20260730/imagessrc/'
-    select_fromB_byA(A,B,C)
+    # select_fromA_byB(A,B)
+
+
+    img_path = rf'/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260819/zhulongok/val/images/'
+    txt_path = img_path.replace("images","labels",)
+    tar = r'/home/gp/桌面/temp/'
+    cls = ['1',"2","3"]
+    # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
+
+    #修改yolo标签中的类别
+    srcdir=fr'D:\00Workspace\fire\D-Fire\val_normal\temp_labels'
+    # {原类别id：目标类别id，原类别id：目标类别id}
+    class_map={0:1,1:0}
+    replace_cls_in_yolo_map(srcdir,class_map)
+
+
+    #检查yolo标签
+    dir=fr'/home/gp/桌面/2681火烟/fire/devkit-yanwu-fire/labels/'
+    num_classes=1
+    # check_cls_out_of_range(dir,num_classes)
+
 
 if __name__=='__main__':
     main()

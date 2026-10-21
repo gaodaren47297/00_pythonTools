@@ -1,3 +1,9 @@
+'''
+面向 YOLO txt 标注的大图检测数据：把大图切成固定窗口子图，把落在窗口内的框映射到子图坐标后保存。
+'''
+
+
+
 import os
  
 os.environ["KMP_DUPLICATE_LIB_OK"] = "TRUE"
@@ -304,6 +310,9 @@ class Crop():
  
  
 class slidingWindowCrop(Crop):
+    '''
+    按窗口大小或行列数，带重叠的网格滑动切图
+    '''
     def __init__(self, windowSize=None, rowcol=None):
         if not ((windowSize or rowcol) and not (windowSize and rowcol)):
             raise Exception('windowSize and rowcol must Only one can be defined')
@@ -546,6 +555,10 @@ def randomCrop(image, image_name, labels=[], subWidth=1000, subHeight=1000, new_
  
  
 class randomCenterCrop(Crop):
+    '''
+    以每个目标为中心，随机偏移裁出固定大小窗口
+    '''
+
     def __init__(self, windowSize):
  
         self.windowSize = windowSize  # （Width, Height）

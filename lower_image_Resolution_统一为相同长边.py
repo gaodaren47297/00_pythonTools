@@ -2,10 +2,10 @@ import os
 import cv2
 import xml.etree.ElementTree as ET
 from pathlib import Path
-from typing import List, Tuple, Dict, Optional, Union
+from typing import List, Tuple, Optional
 import argparse
-import shutil
 import numpy as np
+
 
 class ImageLabelProcessor:
     def __init__(self, target_long_edge: int, min_short_edge: int = 5,
@@ -52,7 +52,8 @@ class ImageLabelProcessor:
             new_h = int(h * scale)
 
             # 缩放图像
-            resized_img = cv2.resize(img, (new_w, new_h), interpolation=cv2.INTER_LINEAR)
+            interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
+            resized_img = cv2.resize(img, (new_w, new_h), interpolation=interp)
 
             # 确保输出目录存在
             os.makedirs(os.path.dirname(output_image_path), exist_ok=True)
@@ -221,10 +222,17 @@ class ImageLabelProcessor:
             print(f"处理VOC标签 {label_path} 时出错: {e}")
             return False
 
-    def process_single_pair(self, image_path: str, label_path: str,
-                            output_image_path: str, output_label_path: str) -> bool:
+    def process_single_pair(self, image_path: str, label_path: Optional[str],
+                            output_image_path: str,
+                            output_label_path: Optional[str] = None) -> bool:
         """
-        处理单对图像和标签文件
+        处理单张图像；若提供标签路径则同步处理标签。
+
+        Args:
+            image_path: 输入图像路径
+            label_path: 输入标签路径，为 None 时仅处理图像
+            output_image_path: 输出图像路径
+            output_label_path: 输出标签路径，仅在处理标签时需要
 
         Returns:
             bool: 是否成功处理并保存了文件
@@ -233,6 +241,10 @@ class ImageLabelProcessor:
         resized_img, scale = self.process_image(image_path, output_image_path)
         if resized_img is None:
             return False
+
+        # 仅处理图像
+        if label_path is None:
+            return True
 
         # 确定标签格式并处理
         label_ext = os.path.splitext(label_path)[1].lower()
@@ -255,6 +267,18 @@ class ImageLabelProcessor:
         return True
 
 
+IMAGE_EXTENSIONS = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif']
+
+
+def find_images(input_image_dir: str) -> List[str]:
+    """查找目录下所有图像文件。"""
+    images = []
+    for image_ext in IMAGE_EXTENSIONS:
+        for image_path in Path(input_image_dir).rglob(f'*{image_ext}'):
+            images.append(str(image_path))
+    return images
+
+
 def find_matching_files(input_image_dir: str, input_label_dir: str) -> List[Tuple[str, str]]:
     """
     查找匹配的图像和标签文件对
@@ -264,53 +288,54 @@ def find_matching_files(input_image_dir: str, input_label_dir: str) -> List[Tupl
     """
     matched_pairs = []
 
-    # 支持的图像扩展名
-    image_extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif']
-
     # 扫描图像目录
-    for image_ext in image_extensions:
-        for image_path in Path(input_image_dir).rglob(f'*{image_ext}'):
-            image_path = str(image_path)
-            stem = Path(image_path).stem
+    for image_path in find_images(input_image_dir):
+        stem = Path(image_path).stem
 
-            # 在标签目录中查找匹配的文件
-            possible_label_paths = [
-                Path(input_label_dir) / f"{stem}.txt",
-                Path(input_label_dir) / f"{stem}.xml",
-                Path(input_label_dir) / f"{Path(image_path).parent.name}" / f"{stem}.txt",
-                Path(input_label_dir) / f"{Path(image_path).parent.name}" / f"{stem}.xml"
-            ]
+        # 在标签目录中查找匹配的文件
+        possible_label_paths = [
+            Path(input_label_dir) / f"{stem}.txt",
+            Path(input_label_dir) / f"{stem}.xml",
+            Path(input_label_dir) / f"{Path(image_path).parent.name}" / f"{stem}.txt",
+            Path(input_label_dir) / f"{Path(image_path).parent.name}" / f"{stem}.xml"
+        ]
 
-            label_path = None
-            for possible_path in possible_label_paths:
-                if possible_path.exists():
-                    label_path = str(possible_path)
-                    break
+        label_path = None
+        for possible_path in possible_label_paths:
+            if possible_path.exists():
+                label_path = str(possible_path)
+                break
 
-            if label_path:
-                matched_pairs.append((image_path, label_path))
-            else:
-                print(f"警告: 未找到 {stem} 的标签文件")
+        if label_path:
+            matched_pairs.append((image_path, label_path))
+        else:
+            print(f"警告: 未找到 {stem} 的标签文件")
 
     return matched_pairs
 
 
 def main():
-    input_image_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/images'
-    input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'
-    output_image_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/images'
-    output_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
 
-    target_long_edge=640     #图形的长边尺寸
+
+    # input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'
+    # output_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
+
+    target_long_edge=960     #图形的长边尺寸
     min_short_edge=3  #box 短边下限
-    allowed_classes=['vehicle']
+    allowed_classes=['vehicle']    #None时，不做筛选
+    allowed_classes=None
 
+    # 标签目录为 None 时仅做图像分辨率处理；指定路径时同步处理标签
+    input_image_dir=r'/home/gp/下载/'
+    output_image_dir=input_image_dir[:-1]+f"_{target_long_edge}"
+    input_label_dir=None
+    output_label_dir=None
 
     parser = argparse.ArgumentParser(description='处理图像和标签文件的缩放、过滤和筛选')
     parser.add_argument('--input_image_dir', default=input_image_dir,type=str, help='输入图像目录')
-    parser.add_argument('--input_label_dir', default=input_label_dir,type=str, help='输入标签目录')
+    parser.add_argument('--input_label_dir', default=input_label_dir,type=str, help='输入标签目录，为None时仅处理图像')
     parser.add_argument('--output_image_dir',default=output_image_dir, type=str, help='输出图像目录')
-    parser.add_argument('--output_label_dir', default=output_label_dir,type=str, help='输出标签目录')
+    parser.add_argument('--output_label_dir', default=output_label_dir,type=str, help='输出标签目录，仅在处理标签时需要')
     parser.add_argument('--target_long_edge', default=target_long_edge,type=int,  help='目标长边尺寸')
     parser.add_argument('--min_short_edge', type=int, default=min_short_edge, help='最小短边尺寸，默认5像素')
     parser.add_argument('--allowed_classes', default=allowed_classes,nargs='*', help='允许的类别列表，用空格分隔')
@@ -318,18 +343,15 @@ def main():
 
     args = parser.parse_args()
 
+    process_labels = args.input_label_dir is not None
+
     # 创建输出目录
     os.makedirs(args.output_image_dir, exist_ok=True)
-    os.makedirs(args.output_label_dir, exist_ok=True)
-
-    # 查找匹配的文件对
-    matched_pairs = find_matching_files(args.input_image_dir, args.input_label_dir)
-
-    if not matched_pairs:
-        print("未找到匹配的图像和标签文件对")
-        return
-
-    print(f"找到 {len(matched_pairs)} 对图像和标签文件")
+    if process_labels:
+        if args.output_label_dir is None:
+            print("错误: 指定了输入标签目录时，必须同时指定输出标签目录")
+            return
+        os.makedirs(args.output_label_dir, exist_ok=True)
 
     # 初始化处理器
     processor = ImageLabelProcessor(
@@ -341,42 +363,69 @@ def main():
     processed_count = 0
     skipped_count = 0
 
-    for image_path, label_path in matched_pairs:
-        # 构建输出路径
-        if args.copy_structure:
-            # 保持目录结构
-            image_rel_path = os.path.relpath(image_path, args.input_image_dir)
-            label_rel_path = os.path.relpath(label_path, args.input_label_dir)
+    if process_labels:
+        matched_pairs = find_matching_files(args.input_image_dir, args.input_label_dir)
+        if not matched_pairs:
+            print("未找到匹配的图像和标签文件对")
+            return
 
-            output_image_path = os.path.join(args.output_image_dir, image_rel_path)
-            output_label_path = os.path.join(args.output_label_dir, label_rel_path)
-        else:
-            # 仅使用文件名
-            image_filename = os.path.basename(image_path)
-            label_filename = os.path.basename(label_path)
+        print(f"找到 {len(matched_pairs)} 对图像和标签文件")
 
-            output_image_path = os.path.join(args.output_image_dir, image_filename)
-            output_label_path = os.path.join(args.output_label_dir, label_filename)
+        for image_path, label_path in matched_pairs:
+            if args.copy_structure:
+                image_rel_path = os.path.relpath(image_path, args.input_image_dir)
+                label_rel_path = os.path.relpath(label_path, args.input_label_dir)
+                output_image_path = os.path.join(args.output_image_dir, image_rel_path)
+                output_label_path = os.path.join(args.output_label_dir, label_rel_path)
+            else:
+                output_image_path = os.path.join(args.output_image_dir, os.path.basename(image_path))
+                output_label_path = os.path.join(args.output_label_dir, os.path.basename(label_path))
 
-        # 处理文件对
-        success = processor.process_single_pair(
-            image_path, label_path,
-            output_image_path, output_label_path
-        )
+            success = processor.process_single_pair(
+                image_path, label_path,
+                output_image_path, output_label_path
+            )
 
-        if success:
-            processed_count += 1
-            print(f"成功处理: {os.path.basename(image_path)}")
-        else:
-            skipped_count += 1
-            print(f"跳过: {os.path.basename(image_path)} (无有效边界框)")
+            if success:
+                processed_count += 1
+                print(f"成功处理: {os.path.basename(image_path)}")
+            else:
+                skipped_count += 1
+                print(f"跳过: {os.path.basename(image_path)} (无有效边界框)")
 
-    print(f"\n处理完成！")
-    print(f"成功处理: {processed_count} 对文件")
-    print(f"跳过: {skipped_count} 对文件")
+        print(f"\n处理完成！")
+        print(f"成功处理: {processed_count} 对文件")
+        print(f"跳过: {skipped_count} 对文件")
+    else:
+        images = find_images(args.input_image_dir)
+        if not images:
+            print("未找到图像文件")
+            return
+
+        print(f"找到 {len(images)} 张图像（仅处理分辨率）")
+
+        for image_path in images:
+            if args.copy_structure:
+                image_rel_path = os.path.relpath(image_path, args.input_image_dir)
+                output_image_path = os.path.join(args.output_image_dir, image_rel_path)
+            else:
+                output_image_path = os.path.join(args.output_image_dir, os.path.basename(image_path))
+
+            success = processor.process_single_pair(
+                image_path, None, output_image_path, None
+            )
+
+            if success:
+                processed_count += 1
+                print(f"成功处理: {os.path.basename(image_path)}")
+            else:
+                skipped_count += 1
+                print(f"跳过: {os.path.basename(image_path)} (图像处理失败)")
+
+        print(f"\n处理完成！")
+        print(f"成功处理: {processed_count} 张图像")
+        print(f"跳过: {skipped_count} 张图像")
 
 
 if __name__ == "__main__":
-    import numpy as np
-
     main()

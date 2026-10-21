@@ -1,0 +1,179 @@
+import os
+from PIL import Image
+import argparse
+from tqdm import tqdm
+
+
+try:
+    RESAMPLE_FILTER = Image.Resampling.LANCZOS
+except AttributeError:
+    try:
+        RESAMPLE_FILTER = Image.ANTIALIAS  # type: ignore[attr-defined]
+    except AttributeError:
+        RESAMPLE_FILTER = 1
+
+
+def calculate_image_hash(image_path):
+    """
+    计算图像的哈希值，用于比较图像内容是否相同
+    这里使用感知哈希算法（dhash）进行快速比较
+    """
+    try:
+        with Image.open(image_path) as img:
+            # 转换为灰度图并调整大小，然后计算哈希
+            img = img.convert('L').resize((9, 8), RESAMPLE_FILTER)
+            pixels = img.getdata()
+
+            # 计算差异哈希
+            difference = []
+            for row in range(8):
+                for col in range(8):
+                    left_pixel = row * 8 + col
+                    right_pixel = left_pixel + 1
+                    difference.append(pixels[left_pixel] > pixels[right_pixel])
+
+            # 将差异转换为哈希值
+            decimal_value = 0
+            for index, value in enumerate(difference):
+                if value:
+                    decimal_value += 2 ** index
+
+            return decimal_value
+    except Exception as e:
+        print(f"处理图像 {image_path} 时出错: {e}")
+        return None
+
+
+def calculate_hash_distance(hash1, hash2):
+    """计算两个dhash值之间的汉明距离。"""
+    return (hash1 ^ hash2).bit_count()
+
+
+def collect_image_files(input_dir, extensions):
+    """收集目录下所有匹配扩展名的图像文件路径。"""
+    image_files = []
+    for root, dirs, files in os.walk(input_dir):
+        for file in files:
+            if os.path.splitext(file)[1].lower() in extensions:
+                image_files.append(os.path.join(root, file))
+    return image_files
+
+
+def find_duplicate_images(input_dir, extensions=None, similarity_threshold=0):
+    """
+    查找文件夹中的重复图像
+    similarity_threshold: 哈希汉明距离阈值，0表示只匹配完全一致的图像
+    """
+    if extensions is None:
+        extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif']
+
+    similarity_threshold = max(0, int(similarity_threshold))
+
+    # 转换扩展名为小写以便匹配
+    extensions = [ext.lower() for ext in extensions]
+
+    print("正在收集图像文件列表...")
+    image_files = collect_image_files(input_dir, extensions)
+    total = len(image_files)
+    print(f"共找到 {total} 张图像，开始计算哈希并比对...")
+
+    # 存储已识别的图像组，每组结构: {'hash': int, 'paths': [str, ...]}
+    duplicate_groups = []
+
+    for file_path in tqdm(image_files, desc="扫描图像", unit="张"):
+        image_hash = calculate_image_hash(file_path)
+
+        if image_hash is None:
+            continue
+
+        matched_group = None
+        for group in duplicate_groups:
+            if calculate_hash_distance(image_hash, group['hash']) <= similarity_threshold:
+                matched_group = group
+                break
+
+        if matched_group is None:
+            duplicate_groups.append({'hash': image_hash, 'paths': [file_path]})
+        else:
+            matched_group['paths'].append(file_path)
+
+    # 找出重复的图像组
+    return [group['paths'] for group in duplicate_groups if len(group['paths']) > 1]
+
+
+def delete_duplicate_images(input_dir, extensions=None, dry_run=False, similarity_threshold=0):
+    """
+    删除重复的图像，只保留每组的第一张
+    """
+    if extensions is None:
+        extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif']
+
+    print(f"正在扫描文件夹: {input_dir}")
+    print(f"相似度控制因子（dhash汉明距离阈值）: {similarity_threshold}")
+
+    duplicate_groups = find_duplicate_images(input_dir, extensions, similarity_threshold)
+
+    if not duplicate_groups:
+        print("未发现重复图像。")
+        return 0
+
+    deleted_count = 0
+    to_delete = [path for group in duplicate_groups for path in group[1:]]
+
+    print(f"发现 {len(duplicate_groups)} 组重复图像，待{'预计删除' if dry_run else '删除'} {len(to_delete)} 张:")
+
+    for group_idx, group in enumerate(duplicate_groups):
+        print(f"\n第 {group_idx + 1}/{len(duplicate_groups)} 组重复图像:")
+        for idx, file_path in enumerate(group):
+            size = os.path.getsize(file_path)
+            print(f"  {'保留' if idx == 0 else '删除'}: {file_path} ({size} 字节)")
+
+    action_desc = "预览删除" if dry_run else "删除重复图"
+    for file_path in tqdm(to_delete, desc=action_desc, unit="张"):
+        if not dry_run:
+            try:
+                os.remove(file_path)
+            except OSError as e:
+                tqdm.write(f"删除失败 {file_path}: {e}")
+                continue
+        deleted_count += 1
+
+    print(f"\n总共{'预计删除' if dry_run else '已删除'} {deleted_count} 张重复图像")
+    return deleted_count
+
+
+
+
+
+
+
+def main():
+    input_dir=rf'D:\00Workspace\fire\D-Fire\train-normal\img_nolabel'
+    similarity_threshold=1
+
+    parser = argparse.ArgumentParser(description='删除同一个文件夹中的重复图像，只保留一张')
+    parser.add_argument('--input_dir', default=input_dir, help='要处理的文件夹路径')
+    parser.add_argument('--dry-run', action='store_true', help='预览模式，不实际删除文件')
+    parser.add_argument('--similarity-threshold', type=int, default=similarity_threshold,
+                        help='相似度控制因子（dhash汉明距离阈值,不同的位数 = 汉明距离，0表示只删除完全相同图片，1~3：适合找“几乎同图”的近重复'
+                             ',4~8：开始比较宽松，可能把构图相近的图也归到一起，>8：通常就比较容易误判了）')
+    parser.add_argument('--extensions', nargs='+', default=['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif'],
+                       help='要检查的图像文件扩展名 (默认: .jpg .jpeg .png .bmp .tiff .gif)')
+
+    args = parser.parse_args()
+
+    if not os.path.isdir(args.input_dir):
+        print(f"错误: 路径 '{args.input_dir}' 不存在或不是文件"
+              f"夹")
+        return
+
+    print(f"开始处理文件夹: {args.input_dir}")
+
+    if args.dry_run:
+        print("预览模式: 不会实际删除任何文件")
+
+    delete_duplicate_images(args.input_dir, args.extensions, args.dry_run, args.similarity_threshold)
+
+
+if __name__ == "__main__":
+    main()

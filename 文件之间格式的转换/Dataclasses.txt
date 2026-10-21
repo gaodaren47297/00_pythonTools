@@ -1,11 +1,1 @@
-buoy
-human
-bridge
-Cargo_Ship
-Other_Ship
-beacon
-Fishing_Ship
-lighthouse
-person
-Passenger_Ship
-JunJian
+smoke
