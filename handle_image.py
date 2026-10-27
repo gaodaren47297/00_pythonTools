@@ -7,6 +7,7 @@ import numpy as np
 import shutil
 from PIL import Image
 from tqdm import  tqdm
+from pathlib import Path
 # from skimage import io
 # import time
 from xml.etree import ElementTree as ET
@@ -667,6 +668,59 @@ def check_cls_out_of_range(label_dir, num_classes: int):
     for p, reason in bad_files:
         print(f'  [{reason}]  {p}')
 
+#统计YOLO标签中有几个类别
+def get_cls_ids_from_yolo(label_dir):
+    """统计 YOLO 标签中出现过的类别 id 数量"""
+    ids = set()
+    for txt in Path(label_dir).rglob("*.txt"):
+        if "class" in txt.name.lower():  # 跳过 classes.txt 之类
+            continue
+        for line in txt.read_text(encoding="utf-8", errors="ignore").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            ids.add(int(line.split()[0]))
+    ids = sorted(ids)
+    print(f"类别数量为：{len(ids)}， 分别是：{ids}")
+    if ids:
+        print(f"\nid 范围：{ids[0]} ~ {ids[-1]}")
+        # 若期望连续 0..N-1，可检查空洞
+        missing = [i for i in range(ids[0], ids[-1] + 1) if i not in ids]
+        if missing:
+            print(f"中间缺失的 id：{missing}")
+    return ids
+
+# 根据图像，生成空的YOLO标签
+from pathlib import Path
+
+IMG_EXTS = {".jpg", ".jpeg", ".png", ".bmp", ".tif", ".tiff", ".webp"}
+
+def create_empty_yolo_labels(img_dir, label_dir=None, overwrite=False):
+    """
+    根据图片创建同名空 YOLO 标签 .txt（无目标/负样本）。
+    label_dir 为 None 时：若路径含 images，则替换为 labels；否则写到图片同目录。
+    """
+    img_dir = Path(img_dir)
+    if label_dir is None:
+        s = str(img_dir)
+        label_dir = Path(s.replace("images", "labels")) if "images" in s else img_dir
+    else:
+        label_dir = Path(label_dir)
+    label_dir.mkdir(parents=True, exist_ok=True)
+
+    count, skip = 0, 0
+    for img in img_dir.iterdir():
+        if not img.is_file() or img.suffix.lower() not in IMG_EXTS:
+            continue
+        txt = label_dir / f"{img.stem}.txt"
+        if txt.exists() and not overwrite:
+            skip += 1
+            continue
+        txt.write_text("")  # 空文件
+        count += 1
+    print(f"已创建 {count} 个空标签，跳过已存在 {skip} 个 -> {label_dir}")
+
+
 def main():
     ''' ------------------修改图片的后缀名为.jpg---------------------- '''
     src_imgdir = r"/home/gp/下载/"
@@ -675,16 +729,17 @@ def main():
     '''-------统一文件名：img000XX.jpg-----------'''
     # time.sleep(2)
 
-    img_dir =  r"/home/gp/下载/"
+    img_dir = r"/home/gp/下载/"
     xml_dir = None
-    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=5,prefix='Testback_',suffix="",delete_src=True)
+    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=5,prefix='valBack_',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = rf"D:\00Workspace\fire\D-Fire\test_normal\temp_images"
-    xml_dir =fr"D:\00Workspace\fire\FASDD_CV\labels"
-    xml_dir =img_dir.replace('images','labels')
-    tardir=img_dir.replace('images','labels')
-    # select_imgby_label(img_dir,xml_dir,tardir,is_delete=True)
+    img_dir = rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/iShip-1V2/train/images/"
+    xml_dir =rf"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/C1_11n_960_300e_P2_SGD_train_960_conf0.2/labels/"
+    # xml_dir =img_dir.replace('images','labels')
+    
+    tardir=xml_dir.replace('images','labels')
+    select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
     # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
     # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
     # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
@@ -712,8 +767,9 @@ def main():
     key_word=fr'复件'
     # delete_images_contain_keywords(dir,key_word)
 
-    A=fr"/home/gp/桌面/2472_target/20260720person_images"
-    B=fr"/home/gp/桌面/2472_target/20260720person_images_selected"
+    # 把A 中重名的图像，复制一份到B中
+    A=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/train/paishe/images/"
+    B=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/B0_11n_300e_960_train_960_conf0.2/images/"
     C=fr'/home/gp/桌面/2472_target/need—label/20260730/imagessrc/'
     # select_fromA_byB(A,B)
 
@@ -724,18 +780,26 @@ def main():
     cls = ['1',"2","3"]
     # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
 
-    #修改yolo标签中的类别
-    srcdir=fr'D:\00Workspace\fire\D-Fire\val_normal\temp_labels'
-    # {原类别id：目标类别id，原类别id：目标类别id}
-    class_map={0:1,1:0}
-    replace_cls_in_yolo_map(srcdir,class_map)
+    #统计YOLO中有多少个类别
+    yolo_label=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/labels/'
+    # get_cls_ids_from_yolo(yolo_label)
 
+
+    #修改yolo标签中的类别
+    srcdir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)//datasets/ship_car_fire_1013/val/labels'
+    # {原类别id：目标类别id，原类别id：目标类别id}
+    class_map={1:0,2:1}
+    # replace_cls_in_yolo_map(srcdir,class_map)
+    # get_cls_ids_from_yolo(yolo_label)
 
     #检查yolo标签
     dir=fr'/home/gp/桌面/2681火烟/fire/devkit-yanwu-fire/labels/'
     num_classes=1
     # check_cls_out_of_range(dir,num_classes)
 
+    #负样本场景下，创建空的YOLO标签
+    img_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/1111/images/'
+    # create_empty_yolo_labels(img_dir)
 
 if __name__=='__main__':
     main()

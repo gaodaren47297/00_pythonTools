@@ -197,16 +197,21 @@ class ImageRenamer:
 
 
 def main():
+    image_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/FASDD_CV/val/images/'
+    label_dir=image_dir.replace('images','labels')
+    prefix='FASDD_CV_'
+    suffix=''
+
     parser = argparse.ArgumentParser(description='批量重命名图片和标签文件')
-    parser.add_argument('--image_dir', type=str, required=True,
+    parser.add_argument('--image_dir', type=str, default=image_dir,
                         help='图片文件夹路径')
-    parser.add_argument('--prefix', type=str, default='',
+    parser.add_argument('--prefix', type=str, default=prefix,
                         help='文件名前缀')
-    parser.add_argument('--suffix', type=str, default='',
+    parser.add_argument('--suffix', type=str, default=suffix,
                         help='文件名后缀')
     parser.add_argument('--output_dir', type=str, default=None,
                         help='输出目录（默认在原位置重命名）')
-    parser.add_argument('--label_dir', type=str, default=None,
+    parser.add_argument('--label_dir', type=str, default=label_dir,
                         help='标签文件夹路径（默认与图片在同一目录）')
     parser.add_argument('--recursive', action='store_true',
                         help='是否递归处理子文件夹')
@@ -231,6 +236,7 @@ if __name__ == '__main__':
 
     1. 基本用法 - 添加前缀和后缀:
        python rename_images.py --image_dir ./images --prefix "train_" --suffix "_v1"
+       python Add_prefix_sufix_fileName.py --image_dir D:\00Workspace\fire\待标注\DataSets\3 --prefix "building_" 
 
     2. 输出到指定目录:
        python rename_images.py --image_dir ./images --prefix "dataset_" --output_dir ./renamed_images

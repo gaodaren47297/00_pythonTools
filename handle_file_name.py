@@ -29,7 +29,7 @@ def add_dirName_to_fileprefix(path):
         os.rename(fr'{path}/{file}',fr'{path}/{newfile}')
 
 
-path =fr'F:\01project\CS-2472\1104\60fps_rgb'
+path =fr'D:\DataSets\ship_fire'
 # add_dirName_to_fileprefix(path)
 
 #删除文件名中的指定字段
@@ -113,4 +113,74 @@ def balance_img(rggb_img,saveDir=None):
 
 path=r'/home/gp/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images'
 saveDir=r'/home/gp/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images_balance'
-balance_img(path,saveDir)
+# balance_img(path,saveDir)
+
+#把遍历目录下的所有文件夹，移动到指定的位置
+def mv_files_to(input,savedir,space=''):
+
+    os.makedirs(savedir,exist_ok=True)
+
+    files = os.listdir(input)
+    filepaths = [os.path.join(input, file) for file in files]
+    # count = 0
+    filepaths = tqdm(filepaths)
+    for file in filepaths:
+        if os.path.isdir(file):
+            space="\t"
+            mv_files_to(file, savedir,space)
+        else:
+            filename=os.path.basename(file)
+            basedir=os.path.basename(os.path.dirname(file))
+            save_path = os.path.join(savedir,basedir+"_"+filename )
+
+            #防止已存在的同名文件被覆盖
+            # n=0
+            # na,suffix=filename.split('.')
+            # while os.path.exists(save_path):
+            #     n+=1
+            #     save_path = os.path.join(savedir,f'{na}_{n}.{suffix}')
+
+            shutil.move(file, save_path)
+            # count += 1
+        filepaths.set_description(f"{space}正在进行文件移动：")
+
+    # print(f"{space}完成移动的数据为：{count}")
+
+
+path=rf'C:\Users\admin\Desktop\111images'
+savedir=path
+mv_files_to(path,savedir)
+
+#对于连续帧的图像，每隔一定帧保存一张
+def delete_frames(inpudir,save_path=None,interval=15,space=""):
+    files = os.listdir(inpudir)
+    filepaths=[os.path.join(inpudir,file) for file in files]
+    count=0
+    filepaths=tqdm(filepaths)
+
+    if save_path is not None:
+        os.makedirs(save_path, exist_ok=True)
+
+    for file in filepaths:
+        if os.path.isdir(file):
+            delete_frames(file,interval,space=space+"\t",save_path=save_path)
+
+        #每隔interval保存一张图
+        else:
+            if count%interval==0:
+                count += 1
+                continue
+            count+=1
+            if save_path is not None:
+                filename=os.path.basename(file)
+                basedir=os.path.basename(os.path.dirname(file))
+                # save_path = os.path.join(save_path,basedir+"_"+filename )
+                fille_save_path = os.path.join(save_path,filename )
+                shutil.move(file, fille_save_path)
+            else:
+                os.remove(file)
+    filepaths.set_description(desc=f"{space}删除进度：")
+
+#删除连续帧的图像，每隔15帧保存一张，
+# save_path为None则在原目录删除，save_path不为None则移动到指定目录
+# delete_frames(path,save_path=savedir,interval=10,)

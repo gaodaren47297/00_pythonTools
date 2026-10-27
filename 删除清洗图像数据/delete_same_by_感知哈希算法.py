@@ -1,158 +1,155 @@
 import os
-import hashlib
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 import imagehash
 
+IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp', '.gif'}
+
+
 def calculate_perceptual_hash(image_path):
-    """计算图片的感知哈希值，用于比较内容相似的图片"""
     try:
         with Image.open(image_path) as img:
-            # 计算感知哈希（对尺寸变化不敏感）
-            phash = imagehash.phash(img)
-            return phash
+            return imagehash.phash(img)
     except Exception as e:
         print(f"无法处理图片 {image_path}: {e}")
         return None
 
-def get_all_images_hashes(folder_path):
-    """获取文件夹中所有图片的感知哈希值集合"""
-    image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp', '.gif'}
+
+def collect_image_paths(folder_path):
+    """递归收集文件夹下所有图片路径"""
     folder_path = Path(folder_path)
-    
-    hashes = []
-    for ext in image_extensions:
-        for img_file in folder_path.rglob(f'*{ext}'):
-            hash_value = calculate_perceptual_hash(img_file)
-            if hash_value is not None:
-                hashes.append((hash_value, img_file))
-    
-    return hashes
+    paths = []
+    for ext in IMAGE_EXTENSIONS:
+        paths.extend(folder_path.rglob(f'*{ext}'))
+        # 兼容大写扩展名
+        paths.extend(folder_path.rglob(f'*{ext.upper()}'))
+    # 去重（rglob 大小写在 Windows 上可能重复）
+    return list(dict.fromkeys(paths))
+
+
+def normalize_paths(path_or_paths):
+    """str -> [Path]；list/tuple -> [Path, ...]"""
+    if isinstance(path_or_paths, (list, tuple)):
+        return [Path(p) for p in path_or_paths]
+    return [Path(path_or_paths)]
+
+
+def hash_images_parallel(image_paths, max_workers=None):
+    """多线程计算感知哈希，返回 [(hash, path), ...]"""
+    if not image_paths:
+        return []
+
+    if max_workers is None:
+        # I/O + 轻量 CPU：workers 略大于 CPU 核数通常更好
+        max_workers = min(32, (os.cpu_count() or 4) * 2)
+
+    results = []
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        future_map = {
+            executor.submit(calculate_perceptual_hash, p): p
+            for p in image_paths
+        }
+        done = 0
+        total = len(future_map)
+        for future in as_completed(future_map):
+            done += 1
+            if done % 200 == 0 or done == total:
+                print(f"  哈希进度: {done}/{total}")
+            p = future_map[future]
+            h = future.result()
+            if h is not None:
+                results.append((h, p))
+    return results
+
+
+def get_all_images_hashes(folder_path, max_workers=None):
+    paths = collect_image_paths(folder_path)
+    return hash_images_parallel(paths, max_workers=max_workers)
+
 
 def is_similar_image(hash1, hash2, threshold=5):
-    """判断两张图片是否相似，基于汉明距离"""
-    distance = hash1 - hash2
-    return distance <= threshold
+    return (hash1 - hash2) <= threshold
 
-def remove_duplicate_images_from_A(A_path, B_path, similarity_threshold=5):
-    """根据文件夹2中的图片，删除文件夹1中内容相似的图片"""
-    print("正在扫描第二个文件夹以获取图片感知哈希值...")
-    B_pathes=B_path if isinstance(B_path,(list,tuple)) else [B_path]
-    B_hashes_all=[]
-    for B_path in B_pathes:
-        B_hashes = get_all_images_hashes(B_path)
-        B_hashes_all.extend(B_hashes)
-    print(f"第二个文件夹找到 {len(B_hashes)} 个图片的感知哈希值")
-    
+
+def remove_duplicate_images_from_A(A_path, B_path, similarity_threshold=5, max_workers=None):
+    """
+    根据 B（单个目录 或 多个目录 list/tuple）中的图片，
+    删除 A 中内容相似的图片。B 侧文件不删除。
+    """
+    B_dirs = normalize_paths(B_path)
+
+    print(f"正在扫描 B 侧 {len(B_dirs)} 个文件夹...")
+    B_hashes = []
+    for i, bdir in enumerate(B_dirs, 1):
+        print(f"  [{i}/{len(B_dirs)}] {bdir}")
+        part = get_all_images_hashes(bdir, max_workers=max_workers)
+        B_hashes.extend(part)
+        print(f"    本目录有效哈希: {len(part)}")
+
+    print(f"=========B 侧合计有效图片哈希: {len(B_hashes)}================")
     if not B_hashes:
-        print("第二个文件夹中没有找到任何图片")
+        print("B 中没有找到任何图片")
         return
-    
-    print("正在扫描第一个文件夹并查找相似图片...")
-    image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp', '.gif'}
-    A_path = Path(A_path)
-    
+
+    print("正在扫描 A 文件夹...")
+    A_images = get_all_images_hashes(A_path, max_workers=max_workers)
+    print(f"A 侧有效图片: {len(A_images)}")
+
+    # 比对：对每个 A 图，只要命中任一 B 图即标记删除
+    # B 很多时可用多线程比对；一般哈希阶段更耗时，串行比对即可
     duplicates_to_remove = []
-    
-    # 获取文件夹1中的所有图片
-    A_images = []
-    for ext in image_extensions:
-        for img_file in A_path.rglob(f'*{ext}'):
-            hash_value = calculate_perceptual_hash(img_file)
-            if hash_value is not None:
-                A_images.append((hash_value, img_file))
-    
-    print(f"第一个文件夹找到 {len(A_images)} 个图片")
-    
-    # 检查文件夹1中的每个图片是否与文件夹2中的图片相似
-    for f1_hash, f1_img_path in A_images:
-        for f2_hash, f2_img_path in B_hashes:
-            if is_similar_image(f1_hash, f2_hash, similarity_threshold):
-                duplicates_to_remove.append(f1_img_path)
-                print(f"找到相似图片: {f1_img_path} 与 {f2_img_path}")
-                break  # 找到相似图片后跳出内层循环
-    
-    print(f"在第一个文件夹中发现 {len(duplicates_to_remove)} 个相似图片")
-    
+    for a_hash, a_path in A_images:
+        for b_hash, b_path in B_hashes:
+            if is_similar_image(a_hash, b_hash, similarity_threshold):
+                duplicates_to_remove.append(a_path)
+                print(f"找到相似: {a_path}  <->  {b_path}")
+                break
+
+    print(f"A 中待删相似图: {len(duplicates_to_remove)}")
     if not duplicates_to_remove:
-        print("没有发现需要删除的相似图片")
+        print("没有需要删除的图片")
         return
-    
-    # 显示将要删除的图片
-    print("\n将要删除的相似图片:")
-    for img_path in duplicates_to_remove:
-        print(f"  - {img_path}")
-    
-    # 删除相似图片
-    removed_count = 0
-    for img_path in duplicates_to_remove:
+
+    print("\n将要删除:")
+    for p in duplicates_to_remove:
+        print(f"  - {p}")
+
+    removed = 0
+    for p in duplicates_to_remove:
         try:
-            img_path.unlink()  # 删除文件
-            print(f"已删除: {img_path}")
-            removed_count += 1
+            p.unlink()
+            print(f"已删除: {p}")
+            removed += 1
         except Exception as e:
-            print(f"删除失败 {img_path}: {e}")
+            print(f"删除失败 {p}: {e}")
+
+    print(f"\n完成，共删除 {removed} 张")
+
+if __name__=='__main__':
     
-    print(f"\n操作完成！共删除了 {removed_count} 个相似图片")
-
-def main():
-    '''
-    相似度阈值说明：
-    0-2：非常严格，只有几乎完全相同的图片才会被识别
-    3-7：适中，可以识别内容相同但略有差异的图片
-    8-15：宽松，可能会将主题相似但内容不同的图片误判为相同
-    15+：非常宽松，可能将完全不同但主题相近的图片误判为相同
-
-    '''
-    #相似阈值
-    threshold_input = 0
-
+    similarity_threshold=0
     # 获取用户输入  根据B中的图像，删除A文件夹下的相似图片。
-    A =fr"D:\DataSets\1"      #删除该文件夹中重复相似的图片
+    A =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/val/images/"      #删除该文件夹中重复相似的图片
 
     # 不改变B 该文件夹内容：多个路径列表 或者单个路径
-    B = [fr"D:\00Workspace\fire\待标注\91844fire\images",
-              fr'D:\00Workspace\fire\fire【标注中】\fire-smoke\images',
-              fr'D:\00Workspace\fire\fire【标注中】\open_fire\images',
-              fr'D:\00Workspace\fire\fire【标注中】\VOCdevkit【只标注了火】\images',
-              fr'D:\00Workspace\fire\fire【标注中】\只标注了烟\images',
-              fr'D:\00Workspace\fire\OK\FASDD_CV\train\images',
+    B = [
+        # fr"D:\00Workspace\fire\待标注\91844fire\images",
+              # fr'D:\00Workspace\fire\fire【标注中】\fire-smoke\images',
+              # fr'D:\00Workspace\fire\fire【标注中】\open_fire\images',
+              # fr'D:\00Workspace\fire\fire【标注中】\VOCdevkit【只标注了火】\images',
+              # fr'D:\00Workspace\fire\fire【标注中】\只标注了烟\images',
+              # fr'D:\00Workspace\fire\OK\FASDD_CV\train\images',
+            #   fr'D:\00Workspace\fire\OK\car_fire_dataset_1014\images',
+            #   fr'D:\00Workspace\fire\OK\ship_fire_dataset_1013\images',
+            #     fr'D:\00Workspace\fire\待标注\images'
+
+            fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_20260723ok/train/images/',
+            fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_20260723ok/val/images/',
+            fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_OKC/train/images/',
+            fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_OKC/val/images/',
+
               ]
 
-    # 获取相似度阈值
-    try:
 
-        if threshold_input:
-            similarity_threshold = int(threshold_input)
-        else:
-            similarity_threshold = 0
-    except ValueError:
-        similarity_threshold = 0
-        print("使用默认相似度阈值: 0")
-
-    if not os.path.isdir(A):
-        print(f"错误: 第一个路径 '{A}' 不是一个有效的文件夹")
-        return
-
-    if isinstance(B,str) and not os.path.isdir(B):
-        print(f"错误: 第二个路径 '{B}' 不是一个有效的文件夹")
-        return
-    elif isinstance(B,(list,tuple)):
-        for bb in B:
-            if not os.path.isdir(bb):
-                print(f"错误: 第二个路径 '{bb}' 不是一个有效的文件夹")
-                return
-
-
-    print(f"\n将从 '{A}' 文件夹中删除存在于 '{B}' 的相似图片")
-    print(f"相似度阈值: {similarity_threshold} (数值越小越严格)")
-    print(f"注意: '{B}' 文件夹中的图片不会被删除")
-    confirm = input("确认继续吗? (y/N): ").strip().lower()
-
-    if confirm == 'y' or confirm == 'yes':
-        remove_duplicate_images_from_A(A, B, similarity_threshold)
-    else:
-        print("操作已取消")
-
-if __name__ == "__main__":
-    main()
+    remove_duplicate_images_from_A(A, B, similarity_threshold, max_workers=16)

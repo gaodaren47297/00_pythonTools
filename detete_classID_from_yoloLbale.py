@@ -79,8 +79,8 @@ if __name__ == '__main__':
 
     # ---------- 示例 2: 批量处理，删除类别 0 和 3 ----------
     batch_remove_classes(
-        label_dir=fr'D:\2526RGB\dataset_RGBship\iShip-1V2\val\labels',
-        classes_to_remove=[5],
+        label_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/labels/',
+        classes_to_remove=[0],
         inplace=True
     )
 

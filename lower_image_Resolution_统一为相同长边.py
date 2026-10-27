@@ -317,8 +317,7 @@ def find_matching_files(input_image_dir: str, input_label_dir: str) -> List[Tupl
 def main():
 
 
-    # input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'
-    # output_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
+
 
     target_long_edge=960     #图形的长边尺寸
     min_short_edge=3  #box 短边下限
@@ -327,9 +326,11 @@ def main():
 
     # 标签目录为 None 时仅做图像分辨率处理；指定路径时同步处理标签
     input_image_dir=r'/home/gp/下载/'
-    output_image_dir=input_image_dir[:-1]+f"_{target_long_edge}"
+    output_image_dir=input_image_dir[:-1]+f"/_{target_long_edge}"
     input_label_dir=None
     output_label_dir=None
+    # input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'
+    # output_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
 
     parser = argparse.ArgumentParser(description='处理图像和标签文件的缩放、过滤和筛选')
     parser.add_argument('--input_image_dir', default=input_image_dir,type=str, help='输入图像目录')

@@ -8,279 +8,12 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="c97ede44-ff4c-4576-9c5a-4c9ba97be409" name="Changes" comment="">
-      <change afterPath="$PROJECT_DIR$/Test.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.ai/mcp/mcp.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/00pythonTools.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/00pythonTools.iml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/MarsCodeWorkspaceAppSettings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/copilot.data.migration.agent.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/copilot.data.migration.ask.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/copilot.data.migration.ask2agent.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/copilot.data.migration.edit.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/deployment.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/gpt4lllProjectSettings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/other.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/sshConfigs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vscode/c_cpp_properties.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vscode/launch.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/.vscode/settings.json" beforeDir="false" afterPath="$PROJECT_DIR$/.vscode/settings.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/2472/IR_bullet_compare.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/2472/test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Analyze_datasets/自定义分辨率下统计短边box的分布.py" beforeDir="false" afterPath="$PROJECT_DIR$/Analyze_datasets/自定义分辨率下统计短边box的分布.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/Delete_blur_dark_Images.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/Delete_blur_dark_Images.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/crawl_img_form_baidu.py" beforeDir="false" afterPath="$PROJECT_DIR$/Crawl_image/crawl_img_form_baidu.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/crawl_img_form_baidu_V2.py" beforeDir="false" afterPath="$PROJECT_DIR$/Crawl_image/crawl_img_form_baidu_V2.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/crawl_lighthouse.py" beforeDir="false" afterPath="$PROJECT_DIR$/Crawl_image/crawl_lighthouse.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/delete_rotate_images.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/delete_rotate_images.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/delete_same_by_感知哈希算法.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/delete_same_by_感知哈希算法.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/delete_same_images_in_oneDir.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/delete_same_images_in_oneDir.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Crawl_And_Delete_image/delete_similarImages_inOneDir.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/Dataclasses.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/YOLO/car.gif" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/YOLO/distance_calculation.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/YOLO/instance-segmentation.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/YOLO/object_counting_output.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/clip_box_resize_xmls.py" beforeDir="false" afterPath="$PROJECT_DIR$/clip_box_resize_xmls.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/crop_bbox（裁剪）.py" beforeDir="false" afterPath="$PROJECT_DIR$/crop_bbox（裁剪）.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/detection_analysis_detailed.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/handle_image.py" beforeDir="false" afterPath="$PROJECT_DIR$/handle_image.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/hog_drone_detection.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lower_image_Resolution.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/lower_image_Resolution_统一为相同长边.py" beforeDir="false" afterPath="$PROJECT_DIR$/lower_image_Resolution_统一为相同长边.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mergeMulti_imgs_xmls.py" beforeDir="false" afterPath="$PROJECT_DIR$/制造目标数据/mergeMulti_imgs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/mergeMulti_imgs_xmls_造小目标数据使用.py" beforeDir="false" afterPath="$PROJECT_DIR$/制造目标数据/mergeMulti_imgs_xmls_造小目标数据使用.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/tt.py" beforeDir="false" afterPath="$PROJECT_DIR$/handle_file_name.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.ai/mcp/mcp.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/00pythonTools.iml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/MarsCodeWorkspaceAppSettings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/copilot.data.migration.agent.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/copilot.data.migration.ask.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/copilot.data.migration.ask2agent.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/copilot.data.migration.edit.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/deployment.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/gpt4lllProjectSettings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/inspectionProfiles/profiles_settings.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/misc.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/modules.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/sshConfigs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/.idea/vcs.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/00/data/DanaPointHabor.5.bmp" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/00/data/DanaPointHabor.5.gt.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/00/data/DanaPointHabor.5.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/00/data/DanaPointHabor.5.xml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/00/ttt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/0光轴对齐/utils-bak.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/0光轴对齐/utils.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/0光轴对齐/观察镜和瞄准镜对齐.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/0光轴对齐/观察镜和瞄准镜对齐v2.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/2472/IR_bullet_compare.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/2472/test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Add_prefix_sufix_fileName.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/Delete_blur_dark_Images.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/crawl_img_form_baidu.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/crawl_img_form_baidu_V2.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/crawl_lighthouse.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/del_reapeat_image.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/delete_rotate_images.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/delete_same_by_感知哈希算法.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Crawl_And_Delete_image/delete_same_images_in_oneDir.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Dataclasses.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Farneback.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Flownet.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Python_learn/ttt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Python_learn/线程-带锁.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/Python_learn/线程.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/01yolo11_物体技术.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/VisionEye Object Mapping.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/car.gif" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/distance_calculation.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/instance-segmentation.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/object_counting_output.avi" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/yolo11_实例分割.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/yolo11n-seg.pt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/yolo11n.pt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/停车场-标注车位.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/停车场.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/区域内追踪.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/现场推理.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/计算目标物之间的距离.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/速度估计.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/YOLO/队列.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/clip_box_resize_xmls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/crop_bbox（裁剪）.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/detection_analysis_detailed.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/detete_classID_from_yoloLbale.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/handle_image.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/hog_drone_detection.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/label_show_in_image.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/libpng_warning.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/lower_image_Resolution.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/lower_image_Resolution_统一为相同长边.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/m3u8_to_mp4-main/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/m3u8_to_mp4-main/m3u8_to_mp4.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/m3u8_to_mp4-main/ts_files/concat_list.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/mergeMulti_imgs_xmls.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/mergeMulti_imgs_xmls_造小目标数据使用.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/augment_offline.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/config.example.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/core/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/core/config.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/core/labels.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/core/pipeline.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/core/transforms.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/filter_yolo_by_class.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/requirements.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/offline_augment/visualize.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/tempfile_1768641974530.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/tt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/ttt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/tttt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/activations.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/augmentations.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/autoanchor.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/autobatch.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/aws/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/aws/mime.sh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/aws/resume.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/aws/userdata.sh" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/benchmarks.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/callbacks.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/dataloaders.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/docker/Dockerfile" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/docker/Dockerfile-arm64" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/docker/Dockerfile-cpu" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/downloads.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/flask_rest_api/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/flask_rest_api/example_request.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/flask_rest_api/restapi.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/general.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/google_app_engine/Dockerfile" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/google_app_engine/additional_requirements.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/google_app_engine/app.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/clearml/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/clearml/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/clearml/clearml_utils.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/clearml/hpo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/__init__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/log_dataset.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/sweep.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/sweep.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loggers/wandb/wandb_utils.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/loss.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/metrics.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/modelscope/down.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/plots.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/utils/torch_utils.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/xml_operatorTools.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/光流信息/Farneback.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/光流信息/Flownet.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/删除和替换yolo标签中的类别.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/删除图像有黑色块的.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/删除部分连续帧.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/删除黑色的图片.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/myargument_methond.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/tt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/ttt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/argu-dark-img.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/gamma_image.png" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/image_HDR_python-master/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/image_HDR_python-master/person/input.jpg" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/image_HDR_python-master/person/out.jpg" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/image_HDR_python-master/psHDR.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/亮度对比度.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/暗部增亮.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/图像暗部增亮/参考/类似PS提亮.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/在预测的图上标注真是框gt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/提取文件夹下所有的文件名到txt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/00000augment_xml.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/augment_txt.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/augment_xml副本备份.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/augmentations(yolov5).py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/myaugment_xml.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/数据增强.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/旋转 参考.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/0000/混合mosic备份.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/HSVOK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/dataset_leveling.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/噪音OK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/平移剪切OK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/旋转图像OK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/旋转图像_anyAngle.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/旋转图像_anyAngle.py.bak" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/旋转图像_anyAngle11111.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/混合cutoutOK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/混合mixup.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/混合mosicOK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/缩放OK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据增强/翻转图像OK.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/数据集划分.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/.github/workflows/format.yml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/.gitignore" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/LICENSE" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/general_json2yolo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/labelbox_json2yolo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/requirements.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/20250219JSON2YOLO-main/utils.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/.gitattributes" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/README.md" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/get_COCO_metrice.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/instances_dataset_20250901_213314_1km_yolo.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/instances_train.json" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/json2yolo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/json2yolo_ignore_0.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/read.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/yolo2coco.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/COCO/yolo2json.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/Crop_video.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/Dataclasses.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/Json_to_dataset.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/MOT20_to_voc.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/VOC2COCO.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/VOC_2_yolo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/VOC_2_yolo_无数据划分.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/groundTruth.txt" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/groundding_txt_to_VOC.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/json_to_yolo_FLIR2.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/split_train_val_test.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/video2img.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/visdrone2019标签格式转换/DroneVehicle_to_VOC.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/visdrone2019标签格式转换/UAV123_to_yolo.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/visdrone2019标签格式转换/vidrone_to_VOC.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/文件之间格式的转换/yolo_2_VOC.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/无监督学习/Kmeans_imgs.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/生成色条.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/相对位置_角度计算_抠图等函数.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/统计标签数据/统计box尺寸_yolo标签.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/统计标签数据/统计box的尺寸.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/统计标签数据/统计gt_predictt_XML标签文件匹配情况.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/自聚类anchor/KmeansForAnchors.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/自聚类anchor/datasets_for_anchors.yaml" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/自聚类anchor/kmeansforanchors(yolo5).py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/获取屏幕分辨率.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/裁剪大图的边缘_标签.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/观察镜和瞄准镜对齐__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/语义分割/语义分割评价指标.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/读取摄像头.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/降低分辨率不损失图形质量探索.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/光流信息/随机移除指定类别的图片标签.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/删除和替换yolo标签中的类别.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/删除图像有黑色块的.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/删除连续帧_移动子文件夹到指定为止.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/删除黑色的图片.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/图像分析/image_blure_evalulation.py" beforeDir="false" afterPath="$PROJECT_DIR$/图像清晰度分析/image_blure_evalulation.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/观察镜和瞄准镜对齐__.py" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/降低分辨率不损失图形质量探索.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Add_prefix_sufix_fileName.py" beforeDir="false" afterPath="$PROJECT_DIR$/Add_prefix_sufix_fileName.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/handle_file_name.py" beforeDir="false" afterPath="$PROJECT_DIR$/handle_file_name.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/删除清洗图像数据/delete_same_by_感知哈希算法.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/delete_same_by_感知哈希算法.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/删除清洗图像数据/delete_same_images_in_oneDir.py" beforeDir="false" afterPath="$PROJECT_DIR$/删除清洗图像数据/delete_same_images_in_oneDir.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/删除清洗图像数据/删除连续帧_移动子文件夹到指定为止.py" beforeDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -504,46 +237,48 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;Python.Test.executor&quot;: &quot;Debug&quot;,
-    &quot;Python.VOC_2_YOLO.executor&quot;: &quot;Run&quot;,
-    &quot;Python.VOC_2_YOLO_无数据划分.executor&quot;: &quot;Run&quot;,
-    &quot;Python.VOC_2_yolo_无数据划分.executor&quot;: &quot;Run&quot;,
-    &quot;Python.copy_paste_sim_distance_by_short_side.executor&quot;: &quot;Run&quot;,
-    &quot;Python.delete_same_by_感知哈希算法.executor&quot;: &quot;Run&quot;,
-    &quot;Python.delete_same_images_in_oneDir.executor&quot;: &quot;Run&quot;,
-    &quot;Python.delete_similarImages_inOneDir.executor&quot;: &quot;Run&quot;,
-    &quot;Python.groundding_txt_to_VOC.executor&quot;: &quot;Run&quot;,
-    &quot;Python.handle_image.executor&quot;: &quot;Run&quot;,
-    &quot;Python.json2yolo.executor&quot;: &quot;Run&quot;,
-    &quot;Python.json_to_yolo_FLIR2.executor&quot;: &quot;Run&quot;,
-    &quot;Python.lower_image_Resolution_统一为相同长边.executor&quot;: &quot;Run&quot;,
-    &quot;Python.mergeMulti_imgs_xmls.executor&quot;: &quot;Run&quot;,
-    &quot;Python.split_train_val_test.executor&quot;: &quot;Run&quot;,
-    &quot;Python.test.executor&quot;: &quot;Run&quot;,
-    &quot;Python.video2img.executor&quot;: &quot;Run&quot;,
-    &quot;Python.yolo2coco.executor&quot;: &quot;Run&quot;,
-    &quot;Python.yolo_2_VOC.executor&quot;: &quot;Run&quot;,
-    &quot;Python.删除连续帧_移动子文件夹到指定为止.executor&quot;: &quot;Run&quot;,
-    &quot;Python.自定义分辨率下统计短边box的分布.executor&quot;: &quot;Run&quot;,
-    &quot;RunOnceActivity.MCP Project settings loaded&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
-    &quot;copilot.chat.legacySessionMetadata.migrated&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;last_opened_file_path&quot;: &quot;/home/gp/桌面/pythonTools/删除清洗图像数据&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.IDE.editor.colors.Python&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Python.Test.executor": "Debug",
+    "Python.VOC_2_YOLO.executor": "Run",
+    "Python.VOC_2_YOLO_无数据划分.executor": "Run",
+    "Python.VOC_2_yolo_无数据划分.executor": "Run",
+    "Python.Video_2_image.executor": "Run",
+    "Python.copy_paste_sim_distance_by_short_side.executor": "Run",
+    "Python.delete_same_by_感知哈希算法.executor": "Run",
+    "Python.delete_same_images_in_oneDir.executor": "Run",
+    "Python.delete_similarImages_inOneDir.executor": "Run",
+    "Python.groundding_txt_to_VOC.executor": "Run",
+    "Python.handle_file_name.executor": "Run",
+    "Python.handle_image.executor": "Run",
+    "Python.json2yolo.executor": "Run",
+    "Python.json_to_yolo_FLIR2.executor": "Run",
+    "Python.lower_image_Resolution_统一为相同长边.executor": "Run",
+    "Python.mergeMulti_imgs_xmls.executor": "Run",
+    "Python.split_train_val_test.executor": "Run",
+    "Python.test.executor": "Run",
+    "Python.video2img.executor": "Run",
+    "Python.yolo2coco.executor": "Run",
+    "Python.yolo_2_VOC.executor": "Run",
+    "Python.删除连续帧_移动子文件夹到指定为止.executor": "Run",
+    "Python.自定义分辨率下统计短边box的分布.executor": "Run",
+    "RunOnceActivity.MCP Project settings loaded": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "copilot.chat.legacySessionMetadata.migrated": "true",
+    "git-widget-placeholder": "master",
+    "last_opened_file_path": "/home/gp/桌面/pythonTools/删除清洗图像数据",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "settings.editor.selected.configurable": "reference.settingsdialog.IDE.editor.colors.Python",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="PyDebuggerOptionsProvider">
     <option name="mySupportGeventDebugging" value="true" />
   </component>
@@ -595,8 +330,8 @@
       <visibility group="运行配置" flag="true" />
     </myKeys>
   </component>
-  <component name="RunManager" selected="Python.delete_same_by_感知哈希算法">
-    <configuration name="VOC_2_YOLO" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+  <component name="RunManager" selected="Python.delete_same_images_in_oneDir">
+    <configuration name="Video_2_image" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="00pythonTools" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -611,31 +346,7 @@
       <option name="ADD_SOURCE_ROOTS" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/文件之间格式的转换/VOC_2_YOLO.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
-    <configuration name="VOC_2_YOLO_无数据划分" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="00pythonTools" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/文件之间格式的转换" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="RUN_TOOL" value="" />
-      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/文件之间格式的转换/VOC_2_YOLO_无数据划分.py" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/文件之间格式的转换/Video_2_image.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -692,6 +403,30 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="handle_file_name" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="00pythonTools" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/handle_file_name.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="handle_image" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="00pythonTools" />
       <option name="ENV_FILES" value="" />
@@ -718,11 +453,11 @@
     </configuration>
     <recent_temporary>
       <list>
+        <item itemvalue="Python.delete_same_images_in_oneDir" />
+        <item itemvalue="Python.handle_file_name" />
+        <item itemvalue="Python.Video_2_image" />
         <item itemvalue="Python.delete_same_by_感知哈希算法" />
         <item itemvalue="Python.handle_image" />
-        <item itemvalue="Python.delete_same_images_in_oneDir" />
-        <item itemvalue="Python.VOC_2_YOLO_无数据划分" />
-        <item itemvalue="Python.VOC_2_YOLO" />
       </list>
     </recent_temporary>
   </component>
@@ -981,7 +716,8 @@
       <workItem from="1790230184915" duration="1000" />
       <workItem from="1792115840880" duration="5821000" />
       <workItem from="1792565423434" duration="5301000" />
-      <workItem from="1792572350138" duration="1263000" />
+      <workItem from="1792572350138" duration="5718000" />
+      <workItem from="1792631759971" duration="3668000" />
     </task>
     <servers />
   </component>
@@ -1192,6 +928,11 @@
           <line>694</line>
           <option name="timeStamp" value="84" />
         </line-breakpoint>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/handle_file_name.py</url>
+          <line>27</line>
+          <option name="timeStamp" value="85" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
   </component>
@@ -1221,11 +962,12 @@
     <SUITE FILE_PATH="coverage/00_1pythonTools$gt_predictt_XML.coverage" NAME="统计gt_predictt_XML标签文件匹配情况 Coverage Results" MODIFIED="1759109739315" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$lower_image_Resolution.coverage" NAME="lower_image_Resolution Coverage Results" MODIFIED="1748516187568" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/00_pythonTools$video2img.coverage" NAME="video2img 覆盖结果" MODIFIED="1781441145834" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
-    <SUITE FILE_PATH="coverage/00_1pythonTools$delete_same_by_.coverage" NAME="delete_same_by_感知哈希算法 覆盖结果" MODIFIED="1792573601917" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
+    <SUITE FILE_PATH="coverage/00_1pythonTools$delete_same_by_.coverage" NAME="delete_same_by_感知哈希算法 覆盖结果" MODIFIED="1792579021811" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$delete_rotate_images.coverage" NAME="delete_rotate_images 覆盖结果" MODIFIED="1775041944778" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/00_1pythonTools$handle_file_name.coverage" NAME="handle_file_name 覆盖结果" MODIFIED="1792632287225" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$OK.coverage" NAME="旋转图像OK Coverage Results" MODIFIED="1753858797360" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/数据增强" />
-    <SUITE FILE_PATH="coverage/0pythonTools$VOC2yolo.coverage" NAME="VOC2yolo 覆盖结果" MODIFIED="1756080086871" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$delete_same_by___1_.coverage" NAME="delete_same_by_感知哈希算法 (1) 覆盖结果" MODIFIED="1768468650002" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/CrawlIamge" />
+    <SUITE FILE_PATH="coverage/0pythonTools$VOC2yolo.coverage" NAME="VOC2yolo 覆盖结果" MODIFIED="1756080086871" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$yolo2VOC.coverage" NAME="yolo2VOC Coverage Results" MODIFIED="1754545567282" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/00_pythonTools$VOC_2_yolo_.coverage" NAME="VOC_2_yolo_无数据划分 覆盖结果" MODIFIED="1784455042583" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/pythonTools$yolo_2_VOC.coverage" NAME="yolo_2_VOC 覆盖结果" MODIFIED="1785155091665" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
@@ -1240,11 +982,11 @@
     <SUITE FILE_PATH="coverage/00pythonTools$01yolo11_.coverage" NAME="01yolo11_物体技术 Coverage Results" MODIFIED="1734329085290" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="true" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/YOLO" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$crawl_img_form_baidu.coverage" NAME="crawl_img_form_baidu 覆盖结果" MODIFIED="1768459937643" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/CrawlIamge" />
     <SUITE FILE_PATH="coverage/pythonTools$delete_similarImages_inOneDir.coverage" NAME="delete_similarImages_inOneDir 覆盖结果" MODIFIED="1784611866811" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/Crawl_And_Delete_image" />
-    <SUITE FILE_PATH="coverage/pythonTools$delete_same_images_in_oneDir.coverage" NAME="delete_same_images_in_oneDir 覆盖结果" MODIFIED="1792129911043" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$yolo.coverage" NAME="删除和替换yolo标签中的类别 Coverage Results" MODIFIED="1759116926116" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
+    <SUITE FILE_PATH="coverage/pythonTools$delete_same_images_in_oneDir.coverage" NAME="delete_same_images_in_oneDir 覆盖结果" MODIFIED="1792129911043" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
     <SUITE FILE_PATH="coverage/pythonTools$box.coverage" NAME="自定义分辨率下统计短边box的分布 覆盖结果" MODIFIED="1786075769880" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/Analyze_datasets" />
     <SUITE FILE_PATH="coverage/00_pythonTools$Add_prefix_sufix_fileName.coverage" NAME="Add_prefix_sufix_fileName 覆盖结果" MODIFIED="1780652500502" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
-    <SUITE FILE_PATH="coverage/00_1pythonTools$Video_2_image.coverage" NAME="Video_2_image 覆盖结果" MODIFIED="1792470215455" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/00_1pythonTools/文件之间格式的转换" />
+    <SUITE FILE_PATH="coverage/00_1pythonTools$Video_2_image.coverage" NAME="Video_2_image 覆盖结果" MODIFIED="1792631850201" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$vidrone_to_yolo__1_.coverage" NAME="vidrone_to_yolo (1) Coverage Results" MODIFIED="1751362719432" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换/visdrone2019标签格式转换" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$ttt.coverage" NAME="ttt 覆盖结果" MODIFIED="1773022974952" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/00_pythonTools$yolo_2_VOC.coverage" NAME="yolo_2_VOC 覆盖结果" MODIFIED="1784366236926" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
@@ -1269,7 +1011,7 @@
     <SUITE FILE_PATH="coverage/00_1pythonTools$VOC_2_yolo_.coverage" NAME="VOC_2_yolo_无数据划分 覆盖结果" MODIFIED="1776929965042" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/文件之间格式的转换" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$utils_tem.coverage" NAME="utils-tem 覆盖结果" MODIFIED="1755343530334" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/0光轴对齐" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$m3u8_to_mp4.coverage" NAME="m3u8_to_mp4 覆盖结果" MODIFIED="1743916803196" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/m3u8_to_mp4-main" />
-    <SUITE FILE_PATH="coverage/00_1pythonTools$delete_same_images_in_oneDir.coverage" NAME="delete_same_images_in_oneDir 覆盖结果" MODIFIED="1792569035163" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
+    <SUITE FILE_PATH="coverage/00_1pythonTools$delete_same_images_in_oneDir.coverage" NAME="delete_same_images_in_oneDir 覆盖结果" MODIFIED="1792634148153" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/删除清洗图像数据" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$tempfile_1768641974530.coverage" NAME="tempfile_1768641974530 覆盖结果" MODIFIED="1768642266145" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />
     <SUITE FILE_PATH="coverage/00_1pythonTools$test.coverage" NAME="test 覆盖结果" MODIFIED="1776851792183" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/2472" />
     <SUITE FILE_PATH="coverage/0pythonTools$box.coverage" NAME="统计box的尺寸 覆盖结果" MODIFIED="1756165562419" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$" />

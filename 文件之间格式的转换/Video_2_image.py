@@ -133,8 +133,8 @@ def video2img(dir, savedir, stride=1, prefix=None, suffix=None, max_workers=4):
                 print(f"Error processing {file}: {e}")
 
 def main():
-    videodir = rf'C:\Users\admin\Desktop\temp\fire_phone'
-    savedir=videodir+""
+    videodir = rf'C:\Users\admin\Desktop\111'
+    savedir=videodir+"images"
     # 设置保存目录为视频所在目录，或者指定其他目录
     # savedir = os.path.dirname(videodir) if os.path.isfile(videodir) else videodir
     # max_workers 可以根据你的CPU核心数或磁盘IO性能进行调整

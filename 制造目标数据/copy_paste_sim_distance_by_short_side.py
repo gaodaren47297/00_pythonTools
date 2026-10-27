@@ -33,28 +33,30 @@ from tqdm import tqdm
 #   "exhaust_objs" — 用尽所有源目标，背景随机复用
 #   "fixed_count"  — 人为指定各短边尺寸下目标总个数，源目标/背景均可随机复用
 GEN_MODE = "per_bg"
+GEN_MODE = "fixed_count"
 
 # 仅 fixed_count 模式有效：每种短边像素尺寸下要生成的目标总个数（不是图片张数）
 # int: 所有尺寸共用；list: 与 TARGET_SHORT_SIDES 一一对应；dict: {短边: 目标个数}
 TOTAL_OBJS = 100
-TOTAL_OBJS = [5000, 8000, 6000]   # train
-TOTAL_OBJS = [1500, 2400, 1800]  # val 
-# TOTAL_OBJS = {8: 100, 10: 200, 12: 150}
+# TOTAL_OBJS = [5000, 8000, 6000,3000,2500,2000]   # train
+TOTAL_OBJS = [1500, 2600, 1800,900,750,600]  # val 
+# TOTAL_OBJS = {8: 100, 10: 200, 12: 150,20:}
 
 # 源目标数据：含目标的图像与同名 YOLO txt
-IMG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/balloon_imgs/images/"
+IMG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/val_balloon/images/"
 LABEL_DIR = IMG_DIR.replace('images',"labels")
 
 # 背景图目录：建议使用无目标或接近真实场景的干净背景
-BG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/background/"
+BG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/val_background960/"
 
 # 输出目录  
-OUT_IMG_DIR = fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/test_balloon_onBG/images/'
+OUT_IMG_DIR = fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/1111/val/images/'
 OUT_LABEL_DIR = OUT_IMG_DIR.replace('images','labels')
 
 # 要模拟的短边像素尺寸列表（不同“距离”）
 # 短边越小 ≈ 目标越远；可按模型输入分辨率调整范围
-TARGET_SHORT_SIDES = [5,8,10,12,20,25,30,]
+TARGET_SHORT_SIDES = [8,10,12,20,25,30,]
+# TARGET_SHORT_SIDES = [5,8,10,12,20,25,30,]
 
 # 框向外放大比例：0.5 表示宽高各变为原来的 1.5 倍（中心不变）
 EXPAND_RATIO = 0

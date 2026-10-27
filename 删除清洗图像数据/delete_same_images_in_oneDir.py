@@ -148,8 +148,8 @@ def delete_duplicate_images(input_dir, extensions=None, dry_run=False, similarit
 
 
 def main():
-    input_dir=rf'D:\00Workspace\fire\D-Fire\train-normal\img_nolabel'
-    similarity_threshold=1
+    input_dir=rf'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/labels/'
+    similarity_threshold=0
 
     parser = argparse.ArgumentParser(description='删除同一个文件夹中的重复图像，只保留一张')
     parser.add_argument('--input_dir', default=input_dir, help='要处理的文件夹路径')

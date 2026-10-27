@@ -231,14 +231,14 @@ def delete_images_with_black_boxes(
 
 
 if __name__ == "__main__":
-    folder = r"D:\2526IR\IRship_noUse\IR Yolo8 Ship.v1i.yolov8_notGood\images"
+    folder = r"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/train/images/"
     # folder = r"C:\Users\13777\Desktop\123"
     # debug_one_image(r"C:\Users\13777\Desktop\123\某张图.jpg", min_side=10, min_area=100)
     delete_images_with_black_boxes(
         folder,
         dry_run=True,
-        min_side=10,       # 黑框最短边（像素），漏检可降到 8
-        min_area=100,      # 黑框最小面积（像素），漏检可降到 64
+        min_side=6,       # 黑框最短边（像素），漏检可降到 8
+        min_area=64,      # 黑框最小面积（像素），漏检可降到 64
         max_area=4000,     # 黑框最大面积（像素），误删时可降低
         max_area_ratio=0.25,  # 黑框最大面积占整图比例，与 max_area 取更严格者
         min_rectangularity=0.92,
