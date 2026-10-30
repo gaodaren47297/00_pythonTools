@@ -197,9 +197,10 @@ class ImageRenamer:
 
 
 def main():
-    image_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/FASDD_CV/val/images/'
+    image_dir=fr'/home/gp/桌面/temp_data/balloon待处理/balloon_merged/val/images/'
     label_dir=image_dir.replace('images','labels')
-    prefix='FASDD_CV_'
+    # label_dir=None
+    prefix='balloon_'
     suffix=''
 
     parser = argparse.ArgumentParser(description='批量重命名图片和标签文件')

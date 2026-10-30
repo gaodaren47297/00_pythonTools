@@ -40,23 +40,23 @@ GEN_MODE = "fixed_count"
 TOTAL_OBJS = 100
 # TOTAL_OBJS = [5000, 8000, 6000,3000,2500,2000]   # train
 TOTAL_OBJS = [1500, 2600, 1800,900,750,600]  # val 
-# TOTAL_OBJS = {8: 100, 10: 200, 12: 150,20:}
+TOTAL_OBJS = {9: 1200, 15: 1200}
 
 # 源目标数据：含目标的图像与同名 YOLO txt
-IMG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/val_balloon/images/"
+IMG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/val_balloon/images/"
 LABEL_DIR = IMG_DIR.replace('images',"labels")
 
 # 背景图目录：建议使用无目标或接近真实场景的干净背景
-BG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/val_background960/"
+BG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/val_background960/"
 
 # 输出目录  
-OUT_IMG_DIR = fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_train_data/1111/val/images/'
+OUT_IMG_DIR = fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/3333/images'
 OUT_LABEL_DIR = OUT_IMG_DIR.replace('images','labels')
 
 # 要模拟的短边像素尺寸列表（不同“距离”）
 # 短边越小 ≈ 目标越远；可按模型输入分辨率调整范围
 TARGET_SHORT_SIDES = [8,10,12,20,25,30,]
-# TARGET_SHORT_SIDES = [5,8,10,12,20,25,30,]
+TARGET_SHORT_SIDES = [9,15]
 
 # 框向外放大比例：0.5 表示宽高各变为原来的 1.5 倍（中心不变）
 EXPAND_RATIO = 0
@@ -64,10 +64,10 @@ EXPAND_RATIO = 0
 # 每张合成图粘贴几个目标（测最小可识别尺寸时建议先用 1，避免互相干扰）
 # int 或单元素列表: 每张图目标数固定；多元素列表: 每张图从中随机取一个
 OBJS_PER_IMAGE = 5
-# OBJS_PER_IMAGE = [8, 3, 5]
+OBJS_PER_IMAGE = [8, 3, 5,10,7]
 
 # 随机放置最大尝试次数（避免与已放置框重叠时反复采样）
-MAX_TRY_PLACE = 100
+MAX_TRY_PLACE = 5
 
 # 多目标时是否允许框重叠
 ALLOW_OVERLAP = False

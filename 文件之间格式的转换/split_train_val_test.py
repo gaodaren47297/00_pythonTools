@@ -101,9 +101,9 @@ def split_data(paired_files: List[Tuple[str, str]],
 
 
 def main():
-    img_dir = fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/fire_dataset_1020/images"
+    img_dir = fr"/home/gp/桌面/temp_data/balloon待处理/Real World Balloon待处理/images/"
     label_dir = img_dir.replace('images', 'labels')
-    save_dir = img_dir.replace(r'/images', '')
+    save_dir = img_dir.replace(r'/images/', '')
     train_ratio = 0.75
     val_ratio = 0.25
 

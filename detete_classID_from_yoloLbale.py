@@ -79,7 +79,7 @@ if __name__ == '__main__':
 
     # ---------- 示例 2: 批量处理，删除类别 0 和 3 ----------
     batch_remove_classes(
-        label_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/labels/',
+        label_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/val/labels/',
         classes_to_remove=[0],
         inplace=True
     )

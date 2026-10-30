@@ -734,15 +734,15 @@ def main():
     # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=5,prefix='valBack_',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = rf"/home/gp/0workspace/01project/CSY2526/project_RGBship/dataset_RGBship20260607/iShip-1V2/train/images/"
-    xml_dir =rf"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/C1_11n_960_300e_P2_SGD_train_960_conf0.2/labels/"
-    # xml_dir =img_dir.replace('images','labels')
+    img_dir = rf"/home/gp/桌面/temp_data/balloon待处理/balloon/val/images/"
+    xml_dir =rf"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/C0_11n_300e_960_SGD_closemosaic0_normal_960_conf0.5/labels/"
+    xml_dir =img_dir.replace('images','labels')
     
     tardir=xml_dir.replace('images','labels')
-    select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
+    # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
     # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
-    # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
-    # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
+    delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
+    delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
@@ -768,8 +768,8 @@ def main():
     # delete_images_contain_keywords(dir,key_word)
 
     # 把A 中重名的图像，复制一份到B中
-    A=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/train/paishe/images/"
-    B=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/B0_11n_300e_960_train_960_conf0.2/images/"
+    A=fr'/home/gp/桌面/temp_data/balloon待处理/normal/images/'
+    B=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/C0_11n_300e_960_SGD_closemosaic0_normal_960_conf0.5/img_nolabel/"
     C=fr'/home/gp/桌面/2472_target/need—label/20260730/imagessrc/'
     # select_fromA_byB(A,B)
 
@@ -781,14 +781,14 @@ def main():
     # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
 
     #统计YOLO中有多少个类别
-    yolo_label=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/negative_samples/labels/'
+    yolo_label=fr'/home/gp/桌面/temp_data/balloon待处理/Real World Balloon待处理/labels/'
     # get_cls_ids_from_yolo(yolo_label)
 
 
     #修改yolo标签中的类别
-    srcdir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)//datasets/ship_car_fire_1013/val/labels'
+    srcdir=fr'/home/gp/桌面/temp_data/balloon待处理/Real World Balloon待处理/labels/'
     # {原类别id：目标类别id，原类别id：目标类别id}
-    class_map={1:0,2:1}
+    class_map={1:0,2:0,3:0}
     # replace_cls_in_yolo_map(srcdir,class_map)
     # get_cls_ids_from_yolo(yolo_label)
 
@@ -798,7 +798,7 @@ def main():
     # check_cls_out_of_range(dir,num_classes)
 
     #负样本场景下，创建空的YOLO标签
-    img_dir=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/1111/images/'
+    img_dir=fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/ultralytics-8.4.57-yolo26/runs/predict/C0_11n_300e_960_SGD_closemosaic0_normal_960_conf0.5/images/"
     # create_empty_yolo_labels(img_dir)
 
 if __name__=='__main__':

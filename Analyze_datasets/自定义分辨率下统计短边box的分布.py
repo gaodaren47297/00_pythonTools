@@ -21,15 +21,47 @@ def infer_split_from_path(file_path):
     return None
 
 
-def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, target_splits=None):
+def _normalize_target_class_ids(target_class_id):
+    """
+    将类别配置归一化为 id 字符串集合。
+    None、''、空列表/元组表示全部类别，返回 None。
+    """
+    if target_class_id is None or (isinstance(target_class_id, str) and target_class_id.strip() == ''):
+        return None
+    if isinstance(target_class_id, (list, tuple)):
+        class_ids = {str(c).strip() for c in target_class_id if str(c).strip() != ''}
+        return class_ids or None
+    return {str(target_class_id).strip()}
+
+
+def _normalize_min_short_side(min_short_side):
+    """
+    将短边下限归一化为像素阈值。
+    None、''、0 及小于等于 0 的值表示不过滤，返回 None。
+    """
+    if min_short_side is None or (isinstance(min_short_side, str) and min_short_side.strip() == ''):
+        return None
+    value = float(min_short_side)
+    if value <= 0:
+        return None
+    return value
+
+
+def analyze_yolo_box_short_sides_with_long_edge(
+    dataset_dir, target_long_edge, target_splits=None, target_class_id=None, min_short_side=None
+):
     """
     递归读取数据集目录下的 YOLO txt 标签，根据对应的图片分辨率，
     将图片等比例缩放至指定长边，并统计缩放后 box 短边的分布。
-    可以按 train/val/test 子集筛选后统计。
+    可以按 train/val/test 子集、指定类别，以及短边下限筛选后统计。
     
     :param dataset_dir: 数据集根目录路径
     :param target_long_edge: 缩放后的目标长边像素 (例如 1280 或 1920)
     :param target_splits: 指定统计的数据子集，可为 None/'train'/'val'/'test' 或其列表
+    :param target_class_id: 指定统计的类别 id。None 或 '' 表示全部类别；
+                            也可为单个 id，或列表/元组指定多个 id（如 0、'0'、[0, 2]）
+    :param min_short_side: 缩放后短边下限（像素）。None 或 0 表示不过滤；
+                           例如 5 时忽略短边小于 5 的框
     """
     short_sides = []
     
@@ -46,16 +78,30 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
     else:
         target_splits_set = {s.lower() for s in target_splits}
 
+    target_class_id_set = _normalize_target_class_ids(target_class_id)
+    min_short_side_value = _normalize_min_short_side(min_short_side)
+
     print(f"正在扫描目录: {dataset_dir}")
     if target_splits_set:
         print(f"仅统计子集: {sorted(target_splits_set)}")
     else:
         print("统计模式: 全量整体统计（不区分 train/val/test）")
+    if target_class_id_set is None:
+        print("统计类别: 全部类别")
+    else:
+        sorted_class_ids = sorted(target_class_id_set, key=lambda x: int(x) if x.isdigit() else x)
+        print(f"仅统计类别 id: {sorted_class_ids}")
+    if min_short_side_value is None:
+        print("短边过滤: 不过滤（统计全部有效 Box）")
+    else:
+        print(f"短边过滤: 忽略短边 < {min_short_side_value:g} 像素的 Box")
     print(f"共找到 {len(txt_files)} 个 .txt 文件，开始解析与匹配图片...\n")
     
     matched_files_count = 0
     missing_image_count = 0
     skipped_by_split_count = 0
+    skipped_by_class_count = 0
+    skipped_by_short_side_count = 0
     
     for txt_file in txt_files:
         if txt_file.name in ['classes.txt', 'notes.txt', 'readme.txt']:
@@ -114,6 +160,10 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
             parts = line.strip().split()
             # YOLO 格式至少包含 5 个元素: class_id x_center y_center width height
             if len(parts) >= 5:
+                class_id = parts[0].strip()
+                if target_class_id_set is not None and class_id not in target_class_id_set:
+                    skipped_by_class_count += 1
+                    continue
                 try:
                     w_norm = float(parts[3])
                     h_norm = float(parts[4])
@@ -124,6 +174,10 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
                     
                     # 获取短边尺寸
                     short_side = min(w_pixel, h_pixel)
+
+                    if min_short_side_value is not None and short_side < min_short_side_value:
+                        skipped_by_short_side_count += 1
+                        continue
                     
                     if short_side > 0:
                         short_sides.append(short_side)
@@ -133,6 +187,10 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
     print(f"成功匹配图片的标签数: {matched_files_count}")
     if target_splits_set is not None:
         print(f"按子集筛选跳过的标签数: {skipped_by_split_count}")
+    if target_class_id_set is not None:
+        print(f"按类别筛选跳过的 Box 数: {skipped_by_class_count}")
+    if min_short_side_value is not None:
+        print(f"按短边过滤跳过的 Box 数: {skipped_by_short_side_count}")
     if missing_image_count > 0:
         print(f"⚠️ 警告: 有 {missing_image_count} 个 txt 文件没有找到对应的图片！")
                     
@@ -145,9 +203,21 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
     
     # 打印基础统计信息
     total_boxes = len(short_sides)
+    if target_class_id_set is None:
+        class_desc = "全部类别"
+    else:
+        class_desc = ",".join(sorted(target_class_id_set, key=lambda x: int(x) if x.isdigit() else x))
+
     print("="*40)
     print("📊 Box 短边分布统计信息 (等比例缩放)")
+    if min_short_side_value is None:
+        short_side_desc = "不过滤"
+    else:
+        short_side_desc = f">= {min_short_side_value:g} 像素"
+
     print(f"目标长边分辨率: {target_long_edge} 像素")
+    print(f"统计类别: {class_desc}")
+    print(f"短边范围: {short_side_desc}")
     print("="*40)
     print(f"检测到的有效 Box 总数: {total_boxes}")
     print(f"最小值 (Min):      {np.min(short_sides):.2f} 像素")
@@ -268,7 +338,10 @@ def analyze_yolo_box_short_sides_with_long_edge(dataset_dir, target_long_edge, t
     ax.axvline(median_val, color='red', linestyle='dashed', linewidth=2, label=f'Median: {median_val:.1f}')
     ax.axvline(20, color='orange', linestyle='dotted', linewidth=2, label='Split: 20px')
 
-    ax.set_title(f"Merged Distribution of Box Short Sides (Scaled Long Edge: {target_long_edge}px)", fontsize=14)
+    ax.set_title(
+        f"Merged Distribution of Box Short Sides (Scaled Long Edge: {target_long_edge}px, Class: {class_desc}, Short Side: {short_side_desc})",
+        fontsize=14
+    )
     ax.set_xlabel("Short Side Length (pixels)")
     ax.set_ylabel("Frequency (Number of Boxes)")
     ax.grid(axis='y', linestyle='--', alpha=0.7)
@@ -287,11 +360,15 @@ def main():
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/balloon_OK"  # 2472rgb
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_IR_shootingTargt/datasets_IR/20260727IRok_merged"  # 2472IR
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_OKC_merged"  # 2526RGB
-    DATASET_DIR=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/sim_data/balloon_small_data/val/'
+    DATASET_DIR=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets_fire_smoke_mergeBoxV2/D-Fire_FASSD-CV/'
     TARGET_LONG_EDGE = 960  # 将每张图片的长边等比例缩放至该像素大小
     TARGET_SPLITS =  None   # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
+    TARGET_CLASS_ID = 1  # None 或 '' = 全部类别；单个 id 如 0；或多个 id 如 [0, 2]、(1, 3)
+    MIN_SHORT_SIDE = 10  # None 或 0 = 不过滤；如 5 则忽略缩放后短边 < 5 像素的框
 
-    analyze_yolo_box_short_sides_with_long_edge(DATASET_DIR, TARGET_LONG_EDGE, TARGET_SPLITS)
+    analyze_yolo_box_short_sides_with_long_edge(
+        DATASET_DIR, TARGET_LONG_EDGE, TARGET_SPLITS, TARGET_CLASS_ID, MIN_SHORT_SIDE
+    )
 
 if __name__ == '__main__':
     main()

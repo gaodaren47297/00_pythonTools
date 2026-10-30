@@ -40,6 +40,6 @@ def baidu_bing_crwal(key_words=['中国人'], max_nums=[1000], save_root=r'./'):
     return
 
 if __name__ == '__main__':
-    baidu_bing_crwal(key_words=['着火的船舶', '着火的汽车', '着火的电动车', '着火房屋建筑'],
+    baidu_bing_crwal(key_words=['现实中街道', '着火的汽车', '着火的电动车', '着火房屋建筑'],
                      max_nums=[20000, 20000, 10000, 10000],
                      save_root=r'D:\DataSets')

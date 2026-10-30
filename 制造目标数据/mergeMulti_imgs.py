@@ -238,16 +238,18 @@ def main():
     label_format = "yolo"  # "voc" 或 "yolo"
     img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/D-Fire_FASSD-CV/val/images/"
     img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/fire_dataset_1020/train/images/"
-    img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/ship_car_fire_1013/train/images/"
+    img_dir =fr"/home/gp/桌面/temp_data/balloon待处理/balloon/train/images/"
 
     label_dir = img_dir.replace("images", "xmls" if label_format == "voc" else "labels")
+    # label_dir=None
     
     save_dir = img_dir.replace('/train/images/','_merged')
 
     num_per_image = [36,49]  # 随机选择几张图合并成一张
     num_per_image = [4,9,16]  # 随机选择几张图合并成一张 
-    num_per_image =  [4,16,36,64]   #  2681  fire-smoke
-    min_size = 5   # box的尺寸下线，小于该尺寸就会被过滤掉
+    num_per_image =  [4,16,25,36,49,64]   #  2681  fire-smoke
+
+    min_size = 0   # box的尺寸下线，小于该尺寸就会被过滤掉
     target_size = 960   # 合并图的尺寸
     img_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
 
