@@ -321,12 +321,11 @@ def main():
 
     target_long_edge=960     #图形的长边尺寸
     min_short_edge=3  #box 短边下限
-    allowed_classes=['vehicle']    #None时，不做筛选
-    allowed_classes=None
+    allowed_classes= None   #None时，不做筛选； ['vehicle']
 
     # 标签目录为 None 时仅做图像分辨率处理；指定路径时同步处理标签
-    input_image_dir=r'/home/gp/下载/'
-    output_image_dir=input_image_dir[:-1]+f"/_{target_long_edge}"
+    input_image_dir=r'/home/gp/下载/baidu/0'
+    output_image_dir=input_image_dir[:-1]+f"_{960}"
     input_label_dir=None
     output_label_dir=None
     # input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'

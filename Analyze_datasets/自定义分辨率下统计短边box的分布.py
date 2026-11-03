@@ -237,7 +237,7 @@ def analyze_yolo_box_short_sides_with_long_edge(
     print("🔍 极小目标  细粒度统计")
     print("-" * 40)
     
-    bins_small = [0, 6, 8, 10, 12,15, 20]
+    bins_small = [0, 5, 8, 10, 12,15, 20]
     small_boxes = short_sides[short_sides < 20]
     small_total = len(small_boxes)
     
@@ -278,7 +278,7 @@ def analyze_yolo_box_short_sides_with_long_edge(
         # 动态生成 bins：从 20 开始，步长 10，到最大值向上取整
         max_val = float(np.max(large_boxes))
         upper = int(np.ceil(max_val / 10.0) * 10)
-        bins_large = list(range(20, upper + 10, 10))
+        bins_large = list(range(20, upper + 10, 30))
         if len(bins_large) < 2:
             bins_large = [20, upper + 10]
 
@@ -360,11 +360,12 @@ def main():
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260403/balloon_OK"  # 2472rgb
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2472/project_IR_shootingTargt/datasets_IR/20260727IRok_merged"  # 2472IR
     DATASET_DIR = fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_OKC_merged"  # 2526RGB
-    DATASET_DIR=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets_fire_smoke_mergeBoxV2/D-Fire_FASSD-CV/'
+    DATASET_DIR=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets_fire_smoke_mergeBoxV2/D-Fire_FASSD-CV_merged/'
+    DATASET_DIR=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20260607/RGBship_parts20260424_merged/'
     TARGET_LONG_EDGE = 960  # 将每张图片的长边等比例缩放至该像素大小
     TARGET_SPLITS =  None   # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
-    TARGET_CLASS_ID = 1  # None 或 '' = 全部类别；单个 id 如 0；或多个 id 如 [0, 2]、(1, 3)
-    MIN_SHORT_SIDE = 10  # None 或 0 = 不过滤；如 5 则忽略缩放后短边 < 5 像素的框
+    TARGET_CLASS_ID = None  # None 或 '' = 全部类别；单个 id 如 0；或多个 id 如 [0, 2]、(1, 3)
+    MIN_SHORT_SIDE = 0  # None 或 0 = 不过滤；如 5 则忽略缩放后短边 < 5 像素的框
 
     analyze_yolo_box_short_sides_with_long_edge(
         DATASET_DIR, TARGET_LONG_EDGE, TARGET_SPLITS, TARGET_CLASS_ID, MIN_SHORT_SIDE

@@ -520,7 +520,7 @@ def main():
 
 
 
-    get_clsname_by_xml(src_labeldir,)     #通过xml标签统计类别名称
+    # get_clsname_by_xml(src_labeldir,)     #通过xml标签统计类别名称
 
     # from handle_image import replace_cls_in_xml
     # replace_cls_in_xml(src_labeldir,)    #
@@ -530,6 +530,8 @@ def main():
     #                   train_rate=0,test_rate=0,dirsuffix='_gaiv2merged',is_emptyFile=False)  #val=1-train-test,    is_emptyFile obj不在指定的类时是否创建txt对应的空标签
 
     # get_gtNum_fromXml(src_labeldir,classes)
+
+    txtpath=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20260607/RGBship_parts20260424/val/labels/'
     get_gtNum_from_txt(txtpath,classes)
 
 

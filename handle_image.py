@@ -723,15 +723,16 @@ def create_empty_yolo_labels(img_dir, label_dir=None, overwrite=False):
 
 def main():
     ''' ------------------修改图片的后缀名为.jpg---------------------- '''
-    src_imgdir = r"/home/gp/下载/"
+    src_imgdir = r"/home/gp/下载/baidu/0/"
     # rename_suffix(src_imgdir)
 
     '''-------统一文件名：img000XX.jpg-----------'''
     # time.sleep(2)
 
-    img_dir = r"/home/gp/下载/"
+    img_dir = r"/home/gp/下载/baidu/2/"
+    img_dir=fr'/home/gp/下载/baidu/1/'
     xml_dir = None
-    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=0,label_suffix="xml",length=5,prefix='valBack_',suffix="",delete_src=True)
+    # rename_file(img_dir,src_label_dir=xml_dir,tarDir=None,startnum=216,label_suffix="xml",length=5,prefix='indoor_',suffix="",delete_src=True)
 
     #========根据标签或img，选择或者删除无对应的标签或图=====================
     img_dir = rf"/home/gp/桌面/temp_data/balloon待处理/balloon/val/images/"
@@ -741,8 +742,8 @@ def main():
     tardir=xml_dir.replace('images','labels')
     # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
     # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=False)
-    delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
-    delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
+    # delabel_by_img(img_dir,xml_dir,suffix="txt",is_delete=False)
+    # delimg_by_label(img_dir,xml_dir,suffix='txt',is_delete=False)
 
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''
@@ -781,16 +782,15 @@ def main():
     # select_imgTxt_by_cls(img_path, txt_path, tar, cls, suffix='.txt', del_src=False)
 
     #统计YOLO中有多少个类别
-    yolo_label=fr'/home/gp/桌面/temp_data/balloon待处理/Real World Balloon待处理/labels/'
-    # get_cls_ids_from_yolo(yolo_label)
-
+    yolo_label=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/JunJian/val/labels/'
+    get_cls_ids_from_yolo(yolo_label)
 
     #修改yolo标签中的类别
-    srcdir=fr'/home/gp/桌面/temp_data/balloon待处理/Real World Balloon待处理/labels/'
     # {原类别id：目标类别id，原类别id：目标类别id}
+    # class_map={1:0,2:1}
     class_map={1:0,2:0,3:0}
-    # replace_cls_in_yolo_map(srcdir,class_map)
-    # get_cls_ids_from_yolo(yolo_label)
+    # replace_cls_in_yolo_map(yolo_label,class_map)
+    get_cls_ids_from_yolo(yolo_label)
 
     #检查yolo标签
     dir=fr'/home/gp/桌面/2681火烟/fire/devkit-yanwu-fire/labels/'

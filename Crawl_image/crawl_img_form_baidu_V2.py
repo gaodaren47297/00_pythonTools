@@ -1,58 +1,99 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-百度图片爬虫：海边灯塔等关键字图片爬取
-功能包括：
-1. 根据关键字搜索图片
-2. 获取每张图片详情页中的相似图片
+百度图片爬虫：关键字搜索 + 详情页相关/相似图片
+机制：requests Session + acjson 接口（先访问搜索页拿 Cookie，规避 Forbid spider）
 """
 
+import io
+import json
 import os
+import re
 import uuid
 import time
 import random
 import requests
-from urllib.parse import quote, unquote, urlparse
-from bs4 import BeautifulSoup
-import re
+from urllib.parse import quote, urlencode
+from PIL import Image, UnidentifiedImageError
 
 ############################################################
 # 可自行调整的参数
-keyword = '海边 灯塔'  # 搜索关键词
-page_total = 3  # 想爬的页数（每页 30 张左右）
-save_dir = './beach_lighthouse_images'  # 保存目录
+keyword = '水面的气球'  # 搜索关键词
+page_total = 40  # 想爬的页数（每页 30 张左右）
+save_dir = '/home/gp/下载/'  # 保存目录
 sleep = (1, 3)  # 每抓一张图随机休眠区间(秒)
-max_similar_per_image = 10  # 每张主图最多爬取的相似图片数量
+max_similar_per_image = 50  # 每张主图最多爬取的相似图片数量
+# 分辨率过滤：宽和高都必须严格大于该阈值才保存（例如 800x600）
+min_width = 800
+min_height = 600
+# 统一转成 JPEG 保存，避免 WebP/AVIF 扩展名写错导致查看器打不开
+save_as_jpeg = True
+jpeg_quality = 95
 ############################################################
 
-# 创建本地保存目录
 os.makedirs(save_dir, exist_ok=True)
 os.makedirs(os.path.join(save_dir, 'similar'), exist_ok=True)
 
-# 百度图片搜索接口
 search_url = 'https://image.baidu.com/search/acjson'
 
-headers = {
-    'User-Agent': ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
-                   'AppleWebKit/537.36 (KHTML, like Gecko) '
-                   'Chrome/120.0.0.0 Safari/537.36'),
-    'Referer': 'https://www.baidu.com/',
-    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8',
+UA = ('Mozilla/5.0 (Windows NT 10.0; Win64; x64) '
+      'AppleWebKit/537.36 (KHTML, like Gecko) '
+      'Chrome/131.0.0.0 Safari/537.36')
+
+# 全局 Session：复用 Cookie，避免每次裸请求被 antiFlag 拦截
+session = requests.Session()
+session.headers.update({
+    'User-Agent': UA,
     'Accept-Language': 'zh-CN,zh;q=0.9,en;q=0.8',
-    'Accept-Encoding': 'gzip, deflate, br',
     'Connection': 'keep-alive',
-    'Upgrade-Insecure-Requests': '1',
-}
+})
 
 
-def get_search_params(word: str, pn: int):
-    """构造搜索参数"""
-    params = {
+def search_page_url(word: str) -> str:
+    return (f'https://image.baidu.com/search/index?'
+            f'tn=baiduimage&ie=utf-8&word={quote(word)}')
+
+
+def xhr_headers(word: str) -> dict:
+    return {
+        'Referer': search_page_url(word),
+        'Accept': 'application/json, text/javascript, */*; q=0.01',
+        'X-Requested-With': 'XMLHttpRequest',
+        # 不主动声明 br，避免部分环境下解压异常
+        'Accept-Encoding': 'gzip, deflate',
+    }
+
+
+def init_session(word: str) -> bool:
+    """访问首页 + 搜索页，拿到 BAIDUID 等 Cookie。"""
+    try:
+        session.get('https://image.baidu.com/', timeout=20)
+        r = session.get(
+            search_page_url(word),
+            headers={
+                'Referer': 'https://image.baidu.com/',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            },
+            timeout=20,
+        )
+        r.raise_for_status()
+        cookies = session.cookies.get_dict()
+        print(f'[INFO] Session 初始化完成，Cookie: {list(cookies.keys())}')
+        return bool(cookies.get('BAIDUID') or cookies.get('BAIDUID_BFESS'))
+    except Exception as e:
+        print(f'[WARN] Session 初始化失败：{e}')
+        return False
+
+
+def get_search_params(word: str, pn: int) -> dict:
+    return {
         'tn': 'resultjson_com',
+        'logid': '',
         'ipn': 'rj',
         'ct': 201326592,
         'is': '',
         'fp': 'result',
+        'fr': '',
         'queryWord': word,
         'cl': 2,
         'lm': -1,
@@ -61,7 +102,7 @@ def get_search_params(word: str, pn: int):
         'adpicid': '',
         'st': -1,
         'z': '',
-        'ic': '',
+        'ic': 0,
         'hd': '',
         'latest': '',
         'copyright': '',
@@ -75,283 +116,408 @@ def get_search_params(word: str, pn: int):
         'istype': 2,
         'qc': '',
         'nc': 1,
-        'fr': '',
         'expermode': '',
-        'nojc': '',
+        'force': '',
         'pn': pn,
         'rn': 30,
-        'gsm': '1e',
-        '_': int(time.time() * 1000)
+        'gsm': format(pn, 'x'),
+        '_': int(time.time() * 1000),
     }
-    return params
+
+
+def decode_obj_url(encrypted_url: str) -> str:
+    """解密百度历史加密 objURL（与常见 acjson 客户端一致）。"""
+    if not encrypted_url or encrypted_url.startswith('http'):
+        return encrypted_url or ''
+    url = encrypted_url
+    for ciphertext, plaintext in (('_z2C$q', ':'), ('_z&e3B', '.'), ('AzdH3F', '/')):
+        url = url.replace(ciphertext, plaintext)
+    map2 = {
+        'w': 'a', 'k': 'b', 'v': 'c', '1': 'd', 'j': 'e', 'u': 'f', '2': 'g',
+        'i': 'h', 't': 'i', '3': 'j', 'h': 'k', 's': 'l', '4': 'm', 'g': 'n',
+        '5': 'o', 'r': 'p', 'q': 'q', '6': 'r', 'f': 's', 'p': 't', '7': 'u',
+        'e': 'v', 'o': 'w', '8': '1', 'd': '2', 'n': '3', '9': '4', 'c': '5',
+        'm': '6', '0': '7', 'b': '8', 'l': '9', 'a': '0',
+    }
+    return ''.join(map2.get(ch, ch) for ch in url)
+
+
+def pick_http_url(*candidates) -> str:
+    """从多种字段中挑出可用的 http(s) 图片地址。"""
+    url_keys = (
+        'ObjURL', 'ObjUrl', 'objURL', 'objurl',
+        'thumbURL', 'thumburl', 'middleURL', 'hoverURL',
+        'replaceUrl', 'url', 'src',
+    )
+    for cand in candidates:
+        if not cand:
+            continue
+        if isinstance(cand, str) and cand.startswith('http'):
+            return cand
+        if isinstance(cand, list):
+            for item in cand:
+                if isinstance(item, str) and item.startswith('http'):
+                    return item
+                if isinstance(item, dict):
+                    for key in url_keys:
+                        val = item.get(key)
+                        if isinstance(val, str) and val.startswith('http'):
+                            return val
+        if isinstance(cand, dict):
+            for key in url_keys:
+                val = cand.get(key)
+                if isinstance(val, str) and val.startswith('http'):
+                    return val
+    return ''
+
+
+def normalize_item_urls(item: dict):
+    """把 acjson / detail 里的一条记录整理成可下载结构。"""
+    if not isinstance(item, dict) or not item:
+        return None
+
+    # acjson 用 thumbURL；详情页内嵌 JSON 用 thumburl / objurl
+    thumb = pick_http_url(
+        item.get('thumbURL'),
+        item.get('thumburl'),
+        item.get('middleURL'),
+        item.get('hoverURL'),
+        item.get('largeTnImageUrl'),
+    )
+    replace = pick_http_url(item.get('replaceUrl'), item.get('objurl'))
+    obj_raw = item.get('objURL') or item.get('objurl') or ''
+    obj_decoded = decode_obj_url(obj_raw) if obj_raw else ''
+    if obj_decoded and not obj_decoded.startswith('http'):
+        obj_decoded = ''
+
+    # 优先原图/替换图，避免只下到 500px 缩略图后被分辨率过滤掉
+    img_url = pick_http_url(replace, obj_decoded, item.get('hoverURL'),
+                            item.get('middleURL'), thumb)
+    if not img_url:
+        return None
+
+    width = item.get('width')
+    height = item.get('height')
+    wh = item.get('widthHeight')
+    if isinstance(wh, dict):
+        width = width or wh.get('width')
+        height = height or wh.get('height')
+    try:
+        width = int(width) if width not in (None, '') else 0
+        height = int(height) if height not in (None, '') else 0
+    except (TypeError, ValueError):
+        width, height = 0, 0
+
+    return {
+        'url': img_url,
+        'obj_url': replace or obj_decoded or img_url,
+        'thumb_url': thumb,
+        'id': item.get('id', ''),
+        'fromPageTitleEnc': item.get('fromPageTitleEnc', ''),
+        'bdSrcType': item.get('bdSrcType', ''),
+        'di': item.get('di', ''),
+        'simid': item.get('simid', ''),
+        'middleURL': item.get('middleURL', ''),
+        'hoverURL': item.get('hoverURL', ''),
+        'width': width,
+        'height': height,
+    }
+
+
+def api_size_may_pass(width: int, height: int) -> bool:
+    """接口声明的尺寸若已知且任一维度不达标，可提前跳过下载。"""
+    if width > 0 and height > 0:
+        return width > min_width and height > min_height
+    return True  # 未知则下载后再用真实像素判断
 
 
 def fetch_images_by_keyword(word: str, pn: int):
-    """通过关键词获取图片列表"""
+    """通过关键词获取图片列表（acjson）。"""
     params = get_search_params(word, pn)
-
     try:
-        response = requests.get(search_url, headers=headers, params=params, timeout=15)
+        response = session.get(
+            search_url, headers=xhr_headers(word), params=params, timeout=20
+        )
         response.raise_for_status()
         data = response.json()
     except Exception as e:
         print(f'[WARN] 获取关键词 "{word}" 第 {pn // 30 + 1} 页失败：{e}')
         return []
 
-    if 'data' not in data or not data['data']:
+    if data.get('antiFlag'):
+        print(f'[WARN] 被反爬拦截：{data.get("message")}，尝试重新初始化 Session...')
+        if init_session(word):
+            try:
+                response = session.get(
+                    search_url, headers=xhr_headers(word), params=params, timeout=20
+                )
+                response.raise_for_status()
+                data = response.json()
+            except Exception as e:
+                print(f'[WARN] 重试仍失败：{e}')
+                return []
+        if data.get('antiFlag'):
+            print(f'[WARN] 仍被拦截：{data.get("message")}')
+            return []
+
+    raw_list = data.get('data') or []
+    if not raw_list:
         print(f'[INFO] 关键词 "{word}" 第 {pn // 30 + 1} 页返回空数据')
         return []
 
-    # 提取图片URL和相关信息
     image_data = []
-    for item in data['data']:
-        if isinstance(item, dict):
-            img_url = (item.get('thumbURL') or
-                       item.get('middleURL') or
-                       item.get('objURL') or
-                       item.get('replaceUrl'))
-            if img_url and img_url.startswith('http'):
-                # 提取用于详情页的参数
-                obj_url = item.get('objURL', '') or img_url
-                image_data.append({
-                    'url': img_url,
-                    'obj_url': obj_url,
-                    'id': item.get('id', ''),
-                    'fromPageTitleEnc': item.get('fromPageTitleEnc', ''),
-                    'bdSrcType': item.get('bdSrcType', ''),
-                    'di': item.get('di', ''),  # 用于构建详情页
-                    'middleURL': item.get('middleURL', ''),
-                    'hoverURL': item.get('hoverURL', '')
-                })
-
+    for item in raw_list:
+        normalized = normalize_item_urls(item)
+        if normalized:
+            image_data.append(normalized)
     return image_data
 
 
-def extract_similar_images_from_detail_page(image_url, title_enc=''):
-    """从图片详情页提取相似图片"""
-    # 构建详情页URL
+def extract_similar_images_by_ajax(img_data: dict, query_word: str):
+    """
+    旧 asimilar 接口已失效。
+    改走详情页内嵌 JSON（#image-detail-data）中的 images 列表，仍属 requests 机制。
+    """
+    simid = img_data.get('simid') or ''
+    obj_url = img_data.get('obj_url') or img_data.get('url') or ''
+    di = img_data.get('di', '')
+    if not (simid or obj_url):
+        return []
+
     detail_params = {
-        'z': 0,
-        'fr': 'bds',
-        'oup': 'baidu_image_result',
-        'fm': 'result',
-        'qr': 'icon',
-        'referer_url': '',
-        'url': image_url,
-        'pd': 'image_doc',
-        's': '150_150'
+        'ct': 201326592,
+        'word': query_word,
+        'tn': 'baiduimagedetail',
+        'ie': 'utf-8',
+        'pn': 0,
+        'rn': 1,
+        'di': di,
+        'simid': simid,
+        'objurl': obj_url,
+        'lm': -1,
+        'cl': 2,
+        'st': -1,
+        'ic': 0,
+        'nc': 1,
+        'face': 0,
+        'istype': 2,
     }
-
-    if title_enc:
-        detail_params['title'] = title_enc
-
-    detail_url = 'https://image.baidu.com/pcdiss?' + '&'.join([f"{k}={v}" for k, v in detail_params.items()])
+    detail_url = 'https://image.baidu.com/search/detail?' + urlencode(detail_params)
 
     try:
-        response = requests.get(detail_url, headers=headers, timeout=15)
+        response = session.get(
+            detail_url,
+            headers={
+                'Referer': search_page_url(query_word),
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+            },
+            timeout=20,
+        )
         response.raise_for_status()
-        html_content = response.text
+        match = re.search(
+            r'<script[^>]*id="image-detail-data"[^>]*>(.*?)</script>',
+            response.text,
+            re.S,
+        )
+        if not match:
+            print('[WARN] 详情页未找到 image-detail-data')
+            return []
 
-        # 使用正则表达式查找相似图片URL
-        # 匹配相似图片区域的图片链接
-        similar_pattern = r'"objURL":"([^"]+)"'
-        similar_urls = re.findall(similar_pattern, html_content)
-
-        # 清理URL（处理转义字符）
-        cleaned_urls = []
-        for url in similar_urls:
-            clean_url = url.replace('\\', '')
-            if clean_url.startswith('http') and 'baidu.com' not in clean_url:
-                cleaned_urls.append(clean_url)
-
-        return list(set(cleaned_urls))[:max_similar_per_image]  # 去重并限制数量
-
+        payload = json.loads(match.group(1))
+        images = (payload.get('data') or {}).get('images') or []
+        similar_list = []
+        seen = {img_data.get('url', ''), img_data.get('obj_url', '')}
+        for item in images:
+            normalized = normalize_item_urls(item)
+            if not normalized:
+                continue
+            url = normalized['url']
+            if url in seen:
+                continue
+            if not api_size_may_pass(normalized.get('width', 0), normalized.get('height', 0)):
+                continue
+            seen.add(url)
+            similar_list.append(normalized)
+            if len(similar_list) >= max_similar_per_image:
+                break
+        return similar_list
     except Exception as e:
         print(f'[WARN] 从详情页获取相似图片失败: {e}')
         return []
 
 
-def extract_similar_images_by_ajax(di_id, query_word):
-    """使用Ajax接口获取相似图片"""
-    if not di_id:
-        return []
-
-    # 相似图片API接口
-    similar_api_url = 'https://image.baidu.com/search/asimilar'
-    params = {
-        'ipn': 'rj',
-        'fp': 'result',
-        'tn': 'resultjson_com',
-        'word': query_word,
-        'ie': 'utf-8',
-        'oe': 'utf-8',
-        'pn': 0,
-        'rn': max_similar_per_image,
-        'simid': di_id,  # 图片ID
-        'callback': 'jQuery110209664817880348354_{}'.format(int(time.time() * 1000)),
-        '_': int(time.time() * 1000)
-    }
-
-    try:
-        response = requests.get(similar_api_url, headers=headers, params=params, timeout=15)
-        response.raise_for_status()
-        content = response.text
-
-        # 解析返回的JSONP数据
-        # 去掉回调函数包装，提取JSON部分
-        start_idx = content.find('(')
-        end_idx = content.rfind(')')
-        if start_idx != -1 and end_idx != -1:
-            json_str = content[start_idx + 1:end_idx]
-            import json
-            data = json.loads(json_str)
-
-            if 'data' in data:
-                similar_urls = []
-                for item in data['data']:
-                    if isinstance(item, dict):
-                        url = item.get('objURL') or item.get('replaceUrl')
-                        if url and url.startswith('http'):
-                            similar_urls.append(url)
-                return similar_urls[:max_similar_per_image]
-    except Exception as e:
-        print(f'[WARN] Ajax获取相似图片失败: {e}')
-        # 如果Ajax方式失败，尝试另一种方式
-
-    # 备选方案：直接访问详情页获取相似图片
-    try:
-        # 尝试构建一个可能的详情页URL
-        detail_url = f'https://image.baidu.com/search/detail?z=0&pn=0&word={quote(query_word.encode("utf-8"))}&tn=baiduimage&ie=utf-8&simid={di_id}'
-
-        response = requests.get(detail_url, headers=headers, timeout=15)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, 'html.parser')
-
-        # 查找相似图片区域
-        similar_urls = []
-        # 尝试多种可能的选择器
-        selectors = [
-            'img[data-imgurl]',
-            'img[src*="http"]',
-            '[data-url*="http"]',
-            'a[href*="image_detail"] img'
-        ]
-
-        for selector in selectors:
-            elements = soup.select(selector)
-            for elem in elements:
-                url = elem.get('data-imgurl') or elem.get('src') or elem.get('data-url')
-                if url and url.startswith('http') and 'baidu.com' not in url:
-                    similar_urls.append(url)
-
-        return list(set(similar_urls))[:max_similar_per_image]
-    except Exception as e:
-        print(f'[WARN] 从详情页获取相似图片也失败: {e}')
-        return []
+def detect_ext_by_magic(content: bytes) -> str:
+    if content.startswith(b'\xff\xd8\xff'):
+        return 'jpg'
+    if content.startswith(b'\x89PNG\r\n\x1a\n'):
+        return 'png'
+    if content.startswith(b'GIF8'):
+        return 'gif'
+    if content.startswith(b'RIFF') and content[8:12] == b'WEBP':
+        return 'webp'
+    if content.startswith(b'BM'):
+        return 'bmp'
+    return ''
 
 
-def download_image(img_url: str, save_path: str):
-    """下载单张图片"""
-    try:
-        # 添加额外的请求头以避免反爬
-        img_headers = headers.copy()
-        img_headers['Referer'] = 'https://image.baidu.com/'
-
-        r = requests.get(img_url, headers=img_headers, timeout=20)
-        r.raise_for_status()
-
-        # 检查响应内容是否为图片
-        content_type = r.headers.get('Content-Type', '')
-        if 'image' not in content_type.lower():
-            print(f'[WARN] URL 不是图片类型: {content_type}')
-            return False
-
-        with open(save_path, 'wb') as f:
-            f.write(r.content)
-        return True
-    except Exception as e:
-        print(f'[WARN] 图片下载失败 {img_url[:60]}...：{e}')
-        return False
+def open_image_from_bytes(content: bytes) -> Image.Image:
+    return Image.open(io.BytesIO(content))
 
 
-def get_file_extension(img_url: str):
-    """从URL获取文件扩展名，如果无法获取则默认返回jpg"""
-    # 尝试从URL获取扩展名
-    parts = img_url.split('.')
-    if len(parts) > 1:
-        ext = parts[-1].split('?')[0].split('&')[0].lower()  # 去掉查询参数
-        if ext in ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp']:
-            return ext
-    return 'jpg'
+def download_and_save_image(img_url: str, save_path_no_ext: str, fallback_urls=None):
+    """
+    下载并校验图片。
+    返回 (成功与否, 最终文件名或失败原因)。
+    - 用 Pillow 识别真实格式，避免 WebP 却写成 .jpg
+    - 按 min_width/min_height 过滤
+    - save_as_jpeg=True 时统一存 JPEG，保证常见查看器可打开
+    """
+    candidates = [img_url] + [u for u in (fallback_urls or []) if u and u != img_url]
+    last_err = 'unknown'
+
+    for url in candidates:
+        try:
+            r = session.get(
+                url,
+                headers={
+                    'Referer': 'https://image.baidu.com/',
+                    # 优先要 jpeg/png，减少拿到仅 WebP 的概率；仍可能返回 webp
+                    'Accept': 'image/jpeg,image/png,image/*,*/*;q=0.8',
+                },
+                timeout=25,
+            )
+            r.raise_for_status()
+            content = r.content
+            if len(content) < 100:
+                last_err = 'content too small'
+                continue
+
+            try:
+                img = open_image_from_bytes(content)
+                img.load()
+            except UnidentifiedImageError:
+                last_err = f'not a valid image (ctype={r.headers.get("Content-Type")})'
+                continue
+            except Exception as e:
+                last_err = f'decode failed: {e}'
+                continue
+
+            width, height = img.size
+            if width <= min_width or height <= min_height:
+                last_err = f'resolution {width}x{height} <= {min_width}x{min_height}'
+                print(f'[INFO] 跳过低分辨率图 {width}x{height}：{url[:70]}')
+                return False, last_err
+
+            if save_as_jpeg:
+                ext = 'jpg'
+                save_path = f'{save_path_no_ext}.{ext}'
+                if img.mode in ('RGBA', 'LA', 'P'):
+                    rgba = img.convert('RGBA')
+                    background = Image.new('RGB', rgba.size, (255, 255, 255))
+                    background.paste(rgba, mask=rgba.split()[-1])
+                    out = background
+                else:
+                    out = img.convert('RGB')
+                out.save(save_path, format='JPEG', quality=jpeg_quality, optimize=True)
+            else:
+                ext = detect_ext_by_magic(content) or (img.format or 'jpg').lower()
+                if ext == 'jpeg':
+                    ext = 'jpg'
+                save_path = f'{save_path_no_ext}.{ext}'
+                with open(save_path, 'wb') as f:
+                    f.write(content)
+
+            return True, os.path.basename(save_path)
+        except Exception as e:
+            last_err = str(e)
+            continue
+
+    print(f'[WARN] 图片下载/保存失败 {img_url[:60]}...：{last_err}')
+    return False, last_err
 
 
 def main():
-    print(f"[INFO] 开始搜索关键词: {keyword}")
-    print(f"[INFO] 总共计划爬取 {page_total} 页图片")
+    print(f'[INFO] 开始搜索关键词: {keyword}')
+    print(f'[INFO] 总共计划爬取 {page_total} 页图片')
+    print(f'[INFO] 分辨率过滤: 宽>{min_width} 且 高>{min_height}；保存格式: '
+          f'{"JPEG" if save_as_jpeg else "原始格式"}')
 
-    # 对关键词进行编码
-    word_encoded = quote(keyword.encode('utf-8'))
+    if not init_session(keyword):
+        print('[WARN] Cookie 可能不完整，仍继续尝试请求')
+
     count = 0
     similar_count = 0
+    skipped_res = 0
 
     for page in range(page_total):
         pn = page * 30
-        print(f"[INFO] 正在获取第 {page + 1} 页图片...")
+        print(f'[INFO] 正在获取第 {page + 1} 页图片...')
 
         image_data_list = fetch_images_by_keyword(keyword, pn)
-
         if not image_data_list:
-            print(f'[INFO] 第 {page + 1} 页未拿到数据，可能已到达最后一页')
+            print(f'[INFO] 第 {page + 1} 页未拿到数据，可能已到达最后一页或被拦截')
             continue
 
-        print(f"[INFO] 第 {page + 1} 页获取到 {len(image_data_list)} 张图片链接")
+        print(f'[INFO] 第 {page + 1} 页获取到 {len(image_data_list)} 张图片链接')
 
         for img_data in image_data_list:
-            img_url = img_data['url']
+            img_url = img_data.get('url')
             if not img_url:
                 continue
 
-            # 下载主图片
-            ext = get_file_extension(img_url)
-            main_file_name = f'main_{count + 1:04d}_{uuid.uuid4().hex[:8]}.{ext}'
-            main_file_path = os.path.join(save_dir, main_file_name)
+            if not api_size_may_pass(img_data.get('width', 0), img_data.get('height', 0)):
+                skipped_res += 1
+                print(
+                    f'[INFO] 接口尺寸 {img_data.get("width")}x{img_data.get("height")} '
+                    f'不满足，跳过下载'
+                )
+                continue
 
-            if download_image(img_url, main_file_path):
-                count += 1
-                print(f'[INFO] 已保存主图第 {count} 张：{main_file_name}')
+            main_stem = f'main_{count + 1:04d}_{uuid.uuid4().hex[:8]}'
+            main_path_no_ext = os.path.join(save_dir, main_stem)
+            ok, result = download_and_save_image(
+                img_url,
+                main_path_no_ext,
+                fallback_urls=[img_data.get('obj_url'), img_data.get('thumb_url')],
+            )
+            if not ok:
+                if 'resolution' in str(result):
+                    skipped_res += 1
+                continue
 
-                # 获取并下载相似图片
-                print(f"[INFO] 正在获取与 '{main_file_name}' 相似的图片...")
+            count += 1
+            print(f'[INFO] 已保存主图第 {count} 张：{result}')
 
-                # 尝试通过图片ID获取相似图片
-                di_id = img_data.get('di', '')
-                similar_urls = extract_similar_images_by_ajax(di_id, keyword)
+            print(f"[INFO] 正在获取与 '{result}' 相似的图片...")
+            similar_list = extract_similar_images_by_ajax(img_data, keyword)
 
-                if similar_urls:
-                    print(f"[INFO] 找到 {len(similar_urls)} 张相似图片")
-
-                    for sim_idx, sim_url in enumerate(similar_urls):
-                        sim_ext = get_file_extension(sim_url)
-                        sim_file_name = f'similar_{count:04d}_{sim_idx + 1}_{uuid.uuid4().hex[:8]}.{sim_ext}'
-                        sim_file_path = os.path.join(save_dir, 'similar', sim_file_name)
-
-                        if download_image(sim_url, sim_file_path):
-                            similar_count += 1
-                            print(f'[INFO] 已保存相似图第 {similar_count} 张：{sim_file_name}')
-                        else:
-                            print(f'[WARN] 相似图片下载失败：{sim_url}')
-
-                        # 随机休眠，避免请求过于频繁
-                        time.sleep(random.uniform(*sleep))
-                else:
-                    print(f"[INFO] 未找到与 '{main_file_name}' 相似的图片")
+            if similar_list:
+                print(f'[INFO] 找到 {len(similar_list)} 张候选相似图片')
+                for sim_idx, sim_data in enumerate(similar_list):
+                    sim_stem = (
+                        f'similar_{count:04d}_{sim_idx + 1}_{uuid.uuid4().hex[:8]}'
+                    )
+                    sim_path_no_ext = os.path.join(save_dir, 'similar', sim_stem)
+                    sim_ok, sim_result = download_and_save_image(
+                        sim_data['url'],
+                        sim_path_no_ext,
+                        fallback_urls=[sim_data.get('obj_url'), sim_data.get('thumb_url')],
+                    )
+                    if sim_ok:
+                        similar_count += 1
+                        print(f'[INFO] 已保存相似图第 {similar_count} 张：{sim_result}')
+                    elif 'resolution' in str(sim_result):
+                        skipped_res += 1
+                    time.sleep(random.uniform(*sleep))
             else:
-                print(f"[WARN] 主图下载失败：{img_url}")
+                print(f"[INFO] 未找到与 '{result}' 相似的图片")
 
-            # 随机休眠，避免请求过于频繁
             time.sleep(random.uniform(*sleep))
 
-    print(f'[DONE] 共成功保存 {count} 张主图和 {similar_count} 张相似图 → {os.path.abspath(save_dir)}')
+    print(
+        f'[DONE] 共成功保存 {count} 张主图和 {similar_count} 张相似图，'
+        f'因分辨率跳过 {skipped_res} 张 → {os.path.abspath(save_dir)}'
+    )
 
 
 if __name__ == '__main__':

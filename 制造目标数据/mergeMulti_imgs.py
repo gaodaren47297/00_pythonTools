@@ -1,8 +1,6 @@
+from pathlib import Path
 from pickle import NONE
 import random
-
-import cv2
-import numpy as np
 import os
 from lxml import etree
 
@@ -238,18 +236,22 @@ def main():
     label_format = "yolo"  # "voc" 或 "yolo"
     img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/D-Fire_FASSD-CV/val/images/"
     img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/fire_dataset_1020/train/images/"
-    img_dir =fr"/home/gp/桌面/temp_data/balloon待处理/balloon/train/images/"
+    img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/JunJian/val/images/"
 
     label_dir = img_dir.replace("images", "xmls" if label_format == "voc" else "labels")
     # label_dir=None
     
-    save_dir = img_dir.replace('/train/images/','_merged')
+    parent_dir = Path(img_dir).parent.parent
+    save_dir = parent_dir.with_name(parent_dir.name + "_merged")
+    # save_dir = ''
 
     num_per_image = [36,49]  # 随机选择几张图合并成一张
     num_per_image = [4,9,16]  # 随机选择几张图合并成一张 
-    num_per_image =  [4,16,25,36,49,64]   #  2681  fire-smoke
+    num_per_image =  [4,9,25,16]   #  2681  fire-smoke
+    num_per_image =  [9,25,49,81]   #  2681  single ship
+    num_per_image =  [144,225,18*18]   #  2681  single ship
 
-    min_size = 0   # box的尺寸下线，小于该尺寸就会被过滤掉
+    min_size = 5   # box的尺寸下线，小于该尺寸就会被过滤掉
     target_size = 960   # 合并图的尺寸
     img_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
 
