@@ -108,7 +108,7 @@ def process_folder(folder_path, threshold=30,roi_size=15):
 
 
 def main():
-    folder_path = r"/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260819/balloon_OKC/val/images/"
+    folder_path = r"/home/gaoping/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260819/balloon_OKC/val/images/"
     if folder_path:
         #删除做了旋转、四角有一定黑色区域的图片
         process_folder(folder_path,threshold=30,roi_size=10)

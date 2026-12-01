@@ -174,8 +174,8 @@ def process_one(in_path, out_path, strength=1.0):
 
 
 def main():
-    #  python3 ./数据增强/telephoto_sim.py '/home/gp/桌面/test/123' '/home/gp/桌面/test/123——tele' --strength 1.5
-    input='/home/gp/桌面/test/123'
+    #  python3 ./数据增强/telephoto_sim.py '/home/gaoping/桌面/test/123' '/home/gaoping/桌面/test/123——tele' --strength 1.5
+    input='/home/gaoping/桌面/test/123'
     output=input+'telephoto'
     strength=1.2
     ap = argparse.ArgumentParser(description='长焦镜头成像风格模拟')

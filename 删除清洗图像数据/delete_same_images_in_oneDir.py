@@ -1,7 +1,11 @@
 import os
+import shutil
 from PIL import Image
 import argparse
 from tqdm import tqdm
+
+
+DELETED_DIR_NAME = "_deleted_duplicates"
 
 
 try:
@@ -50,13 +54,28 @@ def calculate_hash_distance(hash1, hash2):
 
 
 def collect_image_files(input_dir, extensions):
-    """收集目录下所有匹配扩展名的图像文件路径。"""
+    """收集目录下所有匹配扩展名的图像文件路径（跳过删除目录）。"""
     image_files = []
     for root, dirs, files in os.walk(input_dir):
+        dirs[:] = [d for d in dirs if d != DELETED_DIR_NAME]
         for file in files:
             if os.path.splitext(file)[1].lower() in extensions:
                 image_files.append(os.path.join(root, file))
     return image_files
+
+
+def unique_dest_path(trash_dir, file_path):
+    """生成目标路径；若重名则追加序号。"""
+    dest = os.path.join(trash_dir, os.path.basename(file_path))
+    if not os.path.exists(dest):
+        return dest
+    name, ext = os.path.splitext(os.path.basename(file_path))
+    i = 1
+    while True:
+        dest = os.path.join(trash_dir, f"{name}_{i}{ext}")
+        if not os.path.exists(dest):
+            return dest
+        i += 1
 
 
 def find_duplicate_images(input_dir, extensions=None, similarity_threshold=0):
@@ -103,13 +122,16 @@ def find_duplicate_images(input_dir, extensions=None, similarity_threshold=0):
 
 def delete_duplicate_images(input_dir, extensions=None, dry_run=False, similarity_threshold=0):
     """
-    删除重复的图像，只保留每组的第一张
+    将重复图像移到 _deleted_duplicates，只保留每组的第一张
     """
     if extensions is None:
         extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.gif']
 
+    trash_dir = os.path.join(input_dir, DELETED_DIR_NAME)
+
     print(f"正在扫描文件夹: {input_dir}")
     print(f"相似度控制因子（dhash汉明距离阈值）: {similarity_threshold}")
+    print(f"重复图像将移至: {trash_dir}")
 
     duplicate_groups = find_duplicate_images(input_dir, extensions, similarity_threshold)
 
@@ -120,40 +142,46 @@ def delete_duplicate_images(input_dir, extensions=None, dry_run=False, similarit
     deleted_count = 0
     to_delete = [path for group in duplicate_groups for path in group[1:]]
 
-    print(f"发现 {len(duplicate_groups)} 组重复图像，待{'预计删除' if dry_run else '删除'} {len(to_delete)} 张:")
+    print(f"发现 {len(duplicate_groups)} 组重复图像，待{'预计移动' if dry_run else '移动'} {len(to_delete)} 张:")
 
     for group_idx, group in enumerate(duplicate_groups):
         print(f"\n第 {group_idx + 1}/{len(duplicate_groups)} 组重复图像:")
         for idx, file_path in enumerate(group):
             size = os.path.getsize(file_path)
-            print(f"  {'保留' if idx == 0 else '删除'}: {file_path} ({size} 字节)")
+            print(f"  {'保留' if idx == 0 else '移至删除目录'}: {file_path} ({size} 字节)")
 
-    action_desc = "预览删除" if dry_run else "删除重复图"
+    if not dry_run:
+        os.makedirs(trash_dir, exist_ok=True)
+
+    action_desc = "预览移动" if dry_run else "移动重复图"
     for file_path in tqdm(to_delete, desc=action_desc, unit="张"):
         if not dry_run:
             try:
-                os.remove(file_path)
+                dest = unique_dest_path(trash_dir, file_path)
+                shutil.move(file_path, dest)
             except OSError as e:
-                tqdm.write(f"删除失败 {file_path}: {e}")
+                tqdm.write(f"移动失败 {file_path}: {e}")
                 continue
         deleted_count += 1
 
-    print(f"\n总共{'预计删除' if dry_run else '已删除'} {deleted_count} 张重复图像")
+    print(f"\n总共{'预计移动' if dry_run else '已移动'} {deleted_count} 张重复图像到 {trash_dir}")
     return deleted_count
 
 
 
 
 
-
+'''
+python 删除清洗图像数据\delete_same_images_in_oneDir.py
+'''
 
 def main():
-    input_dir=rf'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/train_background960/'
-    similarity_threshold=0
+    input_dir=rf'/home/gaoping/桌面/temp_data/balloon/qiqiu-1130/test/images/'
+    similarity_threshold=1
 
-    parser = argparse.ArgumentParser(description='删除同一个文件夹中的重复图像，只保留一张')
+    parser = argparse.ArgumentParser(description='将同一文件夹中的重复图像移到 _deleted_duplicates，只保留一张')
     parser.add_argument('--input_dir', default=input_dir, help='要处理的文件夹路径')
-    parser.add_argument('--dry-run', action='store_true', help='预览模式，不实际删除文件')
+    parser.add_argument('--dry-run', action='store_true', help='预览模式，不实际移动文件')
     parser.add_argument('--similarity-threshold', type=int, default=similarity_threshold,
                         help='相似度控制因子（dhash汉明距离阈值,不同的位数 = 汉明距离，0表示只删除完全相同图片，1~3：适合找“几乎同图”的近重复'
                              ',4~8：开始比较宽松，可能把构图相近的图也归到一起，>8：通常就比较容易误判了）')
@@ -170,7 +198,7 @@ def main():
     print(f"开始处理文件夹: {args.input_dir}")
 
     if args.dry_run:
-        print("预览模式: 不会实际删除任何文件")
+        print("预览模式: 不会实际移动任何文件")
 
     delete_duplicate_images(args.input_dir, args.extensions, args.dry_run, args.similarity_threshold)
 

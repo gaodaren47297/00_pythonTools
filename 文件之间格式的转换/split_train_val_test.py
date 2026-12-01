@@ -128,7 +128,7 @@ def split_data(paired_files: List[Tuple[str, Optional[str]]],
 
 
 def main():
-    img_dir = fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/000/"
+    img_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/000/"
     # label_dir 设为 None 或 '' 时，只对图片划分
     label_dir = None
     save_dir = img_dir.replace(r'/000/', '')

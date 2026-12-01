@@ -162,10 +162,10 @@ def crop_and_resize_objects(image_path, xml_path, imgs_output_dir,xmlsoutput_dir
 # 使用示例
 # ========================
 if __name__ == "__main__":
-    image_dir = "/home/gp/桌面/single_car/imgs"  # 替换为你的图像路径
-    xml_dir = "/home/gp/桌面/single_car/xmls"  # 替换为你的XML路径
-    imgs_output_dir = "/home/gp/桌面/single_car/imgs_crop"  # 输出目录
-    xmls_output_dir = "/home/gp/桌面/single_car/xmls_crop"  # 输出目录
+    image_dir = "/home/gaoping/桌面/single_car/imgs"  # 替换为你的图像路径
+    xml_dir = "/home/gaoping/桌面/single_car/xmls"  # 替换为你的XML路径
+    imgs_output_dir = "/home/gaoping/桌面/single_car/imgs_crop"  # 输出目录
+    xmls_output_dir = "/home/gaoping/桌面/single_car/xmls_crop"  # 输出目录
     target_size = (224, 224)  # **** 更多目标尺寸处理    在函数中设置******
     count_notIMgs=0
     from tqdm import tqdm

@@ -33,38 +33,42 @@ from tqdm import tqdm
 #   "exhaust_objs" — 用尽所有源目标，背景随机复用
 #   "fixed_count"  — 人为指定各短边尺寸下目标总个数，源目标/背景均可随机复用
 GEN_MODE = "per_bg"
-GEN_MODE = "fixed_count"
+# GEN_MODE = "fixed_count"
 
 # 仅 fixed_count 模式有效：每种短边像素尺寸下要生成的目标总个数（不是图片张数）
 # int: 所有尺寸共用；list: 与 TARGET_SHORT_SIDES 一一对应；dict: {短边: 目标个数}
 TOTAL_OBJS = 100
 # TOTAL_OBJS = [5000, 8000, 6000,3000,2500,2000]   # train
 TOTAL_OBJS = [1500, 2600, 1800,900,750,600]  # val 
-TOTAL_OBJS = {9: 1200, 15: 1200}
+TOTAL_OBJS = {8: 1000, 9: 3500,10: 4000, 11:4000,15:2000,20:2000}
+TOTAL_OBJS = {8: 300, 9: 1100,10: 1200, 11:1200,15:600,20:600}
 
 # 源目标数据：含目标的图像与同名 YOLO txt
-IMG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/val_balloon/images/"
+IMG_DIR = "/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/val_balloon/images/"
+IMG_DIR = "/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/balloon_imgs/images/"
 LABEL_DIR = IMG_DIR.replace('images',"labels")
 
 # 背景图目录：建议使用无目标或接近真实场景的干净背景
-BG_DIR = "/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/val_background960/"
+BG_DIR = fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/background_960/'
 
 # 输出目录  
-OUT_IMG_DIR = fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/3333/images'
+OUT_IMG_DIR = fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/sim02/val/images'
+OUT_IMG_DIR=fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/test_balloon_onBG/images'
 OUT_LABEL_DIR = OUT_IMG_DIR.replace('images','labels')
 
 # 要模拟的短边像素尺寸列表（不同“距离”）
 # 短边越小 ≈ 目标越远；可按模型输入分辨率调整范围
 TARGET_SHORT_SIDES = [8,10,12,20,25,30,]
 TARGET_SHORT_SIDES = [9,15]
+TARGET_SHORT_SIDES = [8,9,10,11,15,20,]
 
 # 框向外放大比例：0.5 表示宽高各变为原来的 1.5 倍（中心不变）
-EXPAND_RATIO = 0
+EXPAND_RATIO = 0.1
 
 # 每张合成图粘贴几个目标（测最小可识别尺寸时建议先用 1，避免互相干扰）
 # int 或单元素列表: 每张图目标数固定；多元素列表: 每张图从中随机取一个
 OBJS_PER_IMAGE = 5
-OBJS_PER_IMAGE = [8, 3, 5,10,7]
+OBJS_PER_IMAGE = [ 3, 5,7,9]
 
 # 随机放置最大尝试次数（避免与已放置框重叠时反复采样）
 MAX_TRY_PLACE = 5

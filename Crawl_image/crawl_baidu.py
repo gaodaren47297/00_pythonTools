@@ -262,6 +262,6 @@ if __name__=="__main__":
         '公园游玩 家庭',
         '婚礼宴会厅 桌花',
             ],\
-         save_root=r'/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/negative_samples/',\
+         save_root=r'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/negative_samples/',\
          img_num=1000,\
          continue_num=0)

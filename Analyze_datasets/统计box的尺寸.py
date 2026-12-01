@@ -219,7 +219,7 @@ if __name__ == '__main__':
     pixcel_interel=4  #统计的像素间隔区间数量
     count_cls=['bullet']
     # count_cls=None
-    xml_folder=r"/home/gp/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/xmls"
+    xml_folder=r"/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/xmls"
     # size_distribution,size_distribution_long,long_edge,short_edges, short_edges_areas,all_widths, all_heights = analyze_voc_boxes(xml_folder)
     analyze_voc_boxes(xml_folder,count_cls)
 

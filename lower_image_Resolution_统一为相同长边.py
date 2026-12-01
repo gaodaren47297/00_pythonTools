@@ -54,6 +54,7 @@ class ImageLabelProcessor:
             # 缩放图像
             interp = cv2.INTER_AREA if scale < 1 else cv2.INTER_LINEAR
             resized_img = cv2.resize(img, (new_w, new_h), interpolation=interp)
+            resized_img = cv2.resize(img, (new_w, new_h), )
 
             # 确保输出目录存在
             os.makedirs(os.path.dirname(output_image_path), exist_ok=True)
@@ -315,21 +316,17 @@ def find_matching_files(input_image_dir: str, input_label_dir: str) -> List[Tupl
 
 
 def main():
-
-
-
-
     target_long_edge=960     #图形的长边尺寸
     min_short_edge=3  #box 短边下限
     allowed_classes= None   #None时，不做筛选； ['vehicle']
 
     # 标签目录为 None 时仅做图像分辨率处理；指定路径时同步处理标签
-    input_image_dir=r'/home/gp/下载/baidu/0'
-    output_image_dir=input_image_dir[:-1]+f"_{960}"
+    input_image_dir=r'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/baollone_phone1023/images'
+    output_image_dir=input_image_dir[:-3]+f"_{960}_LINEAR"
     input_label_dir=None
     output_label_dir=None
-    # input_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/test/xmls'
-    # output_label_dir=r'/home/gp/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
+    # input_label_dir=r'/home/gaoping/桌面/ZZY/cut_data20250116/test/xmls'
+    # output_label_dir=r'/home/gaoping/桌面/ZZY/cut_data20250116/lower_640/test/xmls'
 
     parser = argparse.ArgumentParser(description='处理图像和标签文件的缩放、过滤和筛选')
     parser.add_argument('--input_image_dir', default=input_image_dir,type=str, help='输入图像目录')

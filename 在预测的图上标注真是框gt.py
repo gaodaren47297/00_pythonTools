@@ -131,12 +131,12 @@ def visualize_voc_annotations(image_dir, xml_dir, class_names, colors, output_di
 
 # 使用示例
 if __name__ == "__main__":
-    image_dir = '/home/gp/0workspace/01project/CSY2472/project_gai/ultralytics_gai/runs/detect_withlabel/A1_s_100_5head_test_gai_merge_640_conf0.2'      # 替换为你的图像目录
+    image_dir = '/home/gaoping/0workspace/01project/CSY2472/project_gai/ultralytics_gai/runs/detect_withlabel/A1_s_100_5head_test_gai_merge_640_conf0.2'      # 替换为你的图像目录
     #gt
-    xml_dir = '/home/gp/0workspace/01project/CSY2472/project_gai/data_bullet_gai/xmls/test_gai_merge'   # 替换为你的 XML 目录  gt
+    xml_dir = '/home/gaoping/0workspace/01project/CSY2472/project_gai/data_bullet_gai/xmls/test_gai_merge'   # 替换为你的 XML 目录  gt
     colors=[(0,255,0),]
 
-    output_dir = '/home/gp/0workspace/01project/CSY2472/project_gai/ultralytics_gai/runs/detect_withlabel/A1_s_100_5head_test_gai_merge_640_conf0.2_gt'     # 可选：保存路径
+    output_dir = '/home/gaoping/0workspace/01project/CSY2472/project_gai/ultralytics_gai/runs/detect_withlabel/A1_s_100_5head_test_gai_merge_640_conf0.2_gt'     # 可选：保存路径
 
 
     class_names=['gai']

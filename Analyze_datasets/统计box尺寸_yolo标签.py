@@ -317,8 +317,8 @@ def analyze_yolo_labels(labels_folder, images_folder, interval=10):
 if __name__ == "__main__":
     # 设置参数
 
-    images_folder = r"/home/gp/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/images"  # 替换为你的图像文件夹路径
-    labels_folder = r"/home/gp/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/labels"  # 替换为你的标签文件夹路径
+    images_folder = r"/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/images"  # 替换为你的图像文件夹路径
+    labels_folder = r"/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting/120fps_rgb/train/labels"  # 替换为你的标签文件夹路径
     interval =5  # 分布统计间隔（像素）
 
     # 执行分析

@@ -174,7 +174,7 @@ def main():
     xml_dir = fr"F:\01project\tiny_target_detect\data_person_car\single_car_V3\xmls"
     save_dir = fr"F:\01project\tiny_target_detect\data_person_car\single_car_V3\building"
 
-    img_dir = fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/D-Fire_FASSD-CV/train/images/"
+    img_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/D-Fire_FASSD-CV/train/images/"
     xml_dir = img_dir.replace('images','labels')
     save_dir = img_dir.replace('/train/images/','_merged')
 

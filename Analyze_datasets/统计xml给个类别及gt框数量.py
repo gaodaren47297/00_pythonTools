@@ -156,7 +156,7 @@ def main(voc_folder_path):
 
 if __name__ == "__main__":
     # 使用示例
-    voc_folder_path = "/home/gp/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting（merge_fold）/hw_merge/test/xmls"  # 替换为实际路径
-    voc_folder_path = "/home/gp/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting（merge_fold）/120fps_rgb/val/xmls"  # 替换为实际路径
+    voc_folder_path = "/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting（merge_fold）/hw_merge/test/xmls"  # 替换为实际路径
+    voc_folder_path = "/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/datat_2025_10_shooting（merge_fold）/120fps_rgb/val/xmls"  # 替换为实际路径
     main(voc_folder_path)
     pass

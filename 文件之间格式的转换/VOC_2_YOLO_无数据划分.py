@@ -92,7 +92,7 @@ if __name__ == '__main__':
     classes=['ship','fire',"smoke"]   #2681
 
 
-    xml_dir=rf"/home/gp/桌面/2681火烟/fire/只标注了烟/xmls/"
+    xml_dir=rf"/home/gaoping/桌面/2681火烟/fire/只标注了烟/xmls/"
     if 'images' in xml_dir:
         xml_dir=xml_dir.replace("images","xmls")
 

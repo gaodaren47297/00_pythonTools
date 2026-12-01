@@ -1,72 +1,57 @@
-import itertools
-import time
-import zipfile
+import os
+import xml.etree.ElementTree as ET
+from tqdm import tqdm
 
 
-def brute_force_zip(zip_path, min_len, max_len, chars):
-  try:
-    zip_file = zipfile.ZipFile(zip_path)
-  except FileNotFoundError:
-    print(f"[-] 找不到压缩文件: {zip_path}")
-    return
-  except zipfile.BadZipFile:
-    print("[-] 错误：该文件不是有效的 ZIP 文件。")
-    return
+def convert_voc_to_yolo(xml_file, output_dir, class_id=0):
+    tree = ET.parse(xml_file)
+    root = tree.getroot()
 
-  print(f"[*] 开始对文件进行暴力破解: {zip_path}")
-  print(f"[*] 字符集: {chars}")
-  print(f"[*] 密码长度范围: {min_len} 到 {max_len} 位")
+    size = root.find("size")
+    img_width = int(size.find("width").text)
+    img_height = int(size.find("height").text)
 
-  start_time = time.time()
-  attempts = 0
+    base_name = os.path.splitext(os.path.basename(xml_file))[0]
+    txt_file = os.path.join(output_dir, f"{base_name}.txt")
 
-  # 遍历指定的长度范围
-  for length in range(min_len, max_len + 1):
-    # 生成所有可能的组合
-    for guess in itertools.product(chars, repeat=length):
-      password = "".join(guess)
-      attempts += 1
+    lines = []
+    for obj in root.findall("object"):
+        bndbox = obj.find("bndbox")
+        xmin = float(bndbox.find("xmin").text)
+        ymin = float(bndbox.find("ymin").text)
+        xmax = float(bndbox.find("xmax").text)
+        ymax = float(bndbox.find("ymax").text)
 
-      try:
-        zip_file.extractall(path="./extracted_files", pwd=password.encode("utf-8"))
-        elapsed_time = time.time() - start_time
-        print("\n" + "=" * 40)
-        print(f"[+] 成功找到密码！")
-        print(f"[+] 正确密码是: {password}")
-        print(f"[+] 总尝试次数: {attempts}")
-        print(f"[+] 耗时: {elapsed_time:.2f} 秒")
-        print(f"[+] 文件已解压到 ./extracted_files")
-        print("=" * 40)
-        zip_file.close()
-        return True
-      except Exception:
-        if attempts % 5000 == 0:
-          elapsed = time.time() - start_time
-          speed = attempts / elapsed if elapsed > 0 else 0
-          print(
-              f"[*] 已尝试 {attempts} 次 | 当前密码: {password} | 速度:"
-              f" {speed:.0f} 次/秒",
-              end="\r",
-          )
-        continue
+        x_center = (xmin + xmax) / 2.0 / img_width
+        y_center = (ymin + ymax) / 2.0 / img_height
+        width = (xmax - xmin) / img_width
+        height = (ymax - ymin) / img_height
 
-  print("\n[-] 遍历结束，未找到匹配的密码。")
-  zip_file.close()
-  return False
+        x_center = min(max(x_center, 0.0), 1.0)
+        y_center = min(max(y_center, 0.0), 1.0)
+        width = min(max(width, 0.0), 1.0)
+        height = min(max(height, 0.0), 1.0)
+
+        lines.append(
+            f"{class_id} {x_center:.6f} {y_center:.6f} {width:.6f} {height:.6f}\n"
+        )
+
+    with open(txt_file, "w", encoding="utf-8") as f:
+        f.writelines(lines)
+
+
+def batch_convert(xml_dir, output_dir, class_names=("ship",)):
+    os.makedirs(output_dir, exist_ok=True)
+    xmls = [x for x in os.listdir(xml_dir) if x.lower().endswith(".xml")]
+    for xml_file in tqdm(xmls):
+        convert_voc_to_yolo(os.path.join(xml_dir, xml_file), output_dir, class_id=0)
+
+    with open(os.path.join(output_dir, "classes.txt"), "w", encoding="utf-8") as f:
+        for name in class_names:
+            f.write(name + "\n")
 
 
 if __name__ == "__main__":
-  # 替换为你的压缩包路径
-  target_zip = "/home/gp/桌面/2681火烟/fire/fire_smoke.zip"
-
-  # 可选的字符集：
-  # 纯数字: "0123456789"
-  # 小写字母: "abcdefghijklmnopqrstuvwxyz"
-  # 混合: "abcdefghijklmnopqrstuvwxyz0123456789"
-  charset = "abcdefghijklmnopqrstuvwxyz0123456789"
-
-  # 设置密码的最小长度和最大长度（建议从小范围开始，比如 4 到 6 位）
-  min_length = 4
-  max_length = 6
-
-  brute_force_zip(target_zip, min_length, max_length, charset)
+    xml_dir = "/home/gaoping/桌面/pythonTools/123.v1i.voc/xmls"
+    output_dir = "/home/gaoping/桌面/pythonTools/123.v1i.voc/labels"
+    batch_convert(xml_dir, output_dir, class_names=("ship",))

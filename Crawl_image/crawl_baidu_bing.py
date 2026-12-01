@@ -42,4 +42,4 @@ def baidu_bing_crwal(key_words=['中国人'], max_nums=[1000], save_root=r'./'):
 if __name__ == '__main__':
     baidu_bing_crwal(key_words=['湖泊', '室内', '海面', ],
                      max_nums=[2000, 2000, 1000,],
-                     save_root=r'/home/gp/下载/')
+                     save_root=r'/home/gaoping/下载/')

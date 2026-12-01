@@ -197,7 +197,7 @@ class ImageRenamer:
 
 
 def main():
-    image_dir=fr'/home/gp/桌面/temp_data/balloon待处理/balloon_merged/val/images/'
+    image_dir=fr'/home/gaoping/桌面/temp_data/balloon待处理/balloon_merged/val/images/'
     label_dir=image_dir.replace('images','labels')
     # label_dir=None
     prefix='balloon_'

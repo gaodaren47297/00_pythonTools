@@ -234,25 +234,28 @@ def resize_and_merge_images(image_paths, label_paths=None, N=4, output_image_pat
 def main():
 
     label_format = "yolo"  # "voc" 或 "yolo"
-    img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/D-Fire_FASSD-CV/val/images/"
-    img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project_fire_smoke/datasets/fire_dataset_1020/train/images/"
-    img_dir =fr"/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/JunJian/val/images/"
+    img_dir =fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_val_spliteby_short/168/images/"
 
     label_dir = img_dir.replace("images", "xmls" if label_format == "voc" else "labels")
     # label_dir=None
-    
+    start_index = 0  # 合并图文件名序号起始值，可自定义
     parent_dir = Path(img_dir).parent.parent
-    save_dir = parent_dir.with_name(parent_dir.name + "_merged")
-    # save_dir = ''
+    save_dir = parent_dir.with_name(parent_dir.name + "_merged960")
+    save_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_splite_merged960"
 
-    num_per_image = [36,49]  # 随机选择几张图合并成一张
-    num_per_image = [4,9,16]  # 随机选择几张图合并成一张 
-    num_per_image =  [4,9,25,16]   #  2681  fire-smoke
-    num_per_image =  [9,25,49,81]   #  2681  single ship
-    num_per_image =  [144,225,18*18]   #  2681  single ship
+    # num_per_image = [324]  # 随机选择几张图合并成一张
+    num_per_image = [9,36,81,144,225]  # 2681 balloon
+    num_per_image = [400]  # 2681 balloon
+    # num_per_image = [64,100,144,]  # 2681 balloon
+
+    # num_per_image = [36,64,49]  # 2681 balloon
+    # num_per_image =  [4,9,25,16]   #  2681  fire-smoke
+    # num_per_image =  [9,25,49,81]   #  2681  single ship
+    # num_per_image =  [144,225,18*18]   #  2681  single ship
 
     min_size = 5   # box的尺寸下线，小于该尺寸就会被过滤掉
     target_size = 960   # 合并图的尺寸
+
     img_exts = ('.jpg', '.jpeg', '.png', '.bmp', '.tif', '.tiff', '.webp')
 
     img_paths = [
@@ -261,7 +264,7 @@ def main():
     ]
     # 随机打乱顺序
     random.shuffle(img_paths)
-    count = 0
+    count = 100
     total = len(img_paths)
     nums_merged = []
     # 随机获得每次拼接的数量
@@ -288,7 +291,8 @@ def main():
                 for img in img_path
             ]
 
-        img_save_name = f"merge{nums_merged[i]}_{str(i).zfill(5)}.jpg"
+        file_idx = i + start_index
+        img_save_name = f"merge{nums_merged[i]}_{str(file_idx).zfill(5)}.jpg"
         dir_ = ''
         if "val" in img_dir:
             dir_ = "val"
@@ -303,7 +307,7 @@ def main():
 
         if label_dir is not None:
             label_ext = ".xml" if label_format == "voc" else ".txt"
-            label_save_name = f"merge{nums_merged[i]}_{str(i).zfill(5)}{label_ext}"
+            label_save_name = f"merge{nums_merged[i]}_{str(file_idx).zfill(5)}{label_ext}"
             label_savedir = os.path.join(
                 save_dir, dir_, "xmls" if label_format == "voc" else "labels"
             )
@@ -316,7 +320,7 @@ def main():
             target_width=target_size, target_height=target_size,
             min_size=min_size, label_format=label_format,
         )
-        print(f"merge {i} done")
+        print(f"merge {file_idx} done")
 
 if __name__ == '__main__':
     main()

@@ -231,7 +231,7 @@ def delete_images_with_black_boxes(
 
 
 if __name__ == "__main__":
-    folder = r"/home/gp/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/train/images/"
+    folder = r"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/Balloon/train/images/"
     # folder = r"C:\Users\13777\Desktop\123"
     # debug_one_image(r"C:\Users\13777\Desktop\123\某张图.jpg", min_side=10, min_area=100)
     delete_images_with_black_boxes(

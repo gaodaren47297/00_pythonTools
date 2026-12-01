@@ -420,7 +420,7 @@ def get_gtNum_fromXml(xmlDir, classes: list, savePath=None):
             # if obj.findtext("name") in("bullet","bullet_1","bullet_2"):
                 # print(xmlfile)
                 # shutil.copyfile(os.path.join(xmlDir, xmlfile),
-                #                 fr"/home/gp/0workspace/01project/CSY2472/project_202510_shooting/ultralytics-8.3.229/runs/detect_withlabel/RGB_train/8_tem_A1_SL_500e/{xmlfile}")
+                #                 fr"/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/ultralytics-8.3.229/runs/detect_withlabel/RGB_train/8_tem_A1_SL_500e/{xmlfile}")
 
 
             clscount[classes.index(obj.findtext("name"))] += 1
@@ -515,8 +515,8 @@ def main():
     classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
 
     src_imgdir=rf"D:\2526IR\datasets_IRshhip\LWIR_meting_Antwerp_ok\val\xmls"
-    src_labeldir=rf"/home/gp/桌面/2681火烟/fire/3K_已标注/xmls/"
-    tar_dir=rf"/home/gp/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/xmls"
+    src_labeldir=rf"/home/gaoping/桌面/temp_data/ship_data_need_handle/123.v1i.voc/xmls/"
+    # tar_dir=rf"/home/gaoping/桌面/GP/zzy_yhf/ZZY/data/nanshan/train/xmls"
 
 
 
@@ -524,15 +524,15 @@ def main():
 
     # from handle_image import replace_cls_in_xml
     # replace_cls_in_xml(src_labeldir,)    #
-    # get_clsname_by_xml(src_labeldir)
+    get_clsname_by_xml(src_labeldir)
 
     # splite_convrt_xml(src_imgdir, src_labeldir, tar_dir, classes,
     #                   train_rate=0,test_rate=0,dirsuffix='_gaiv2merged',is_emptyFile=False)  #val=1-train-test,    is_emptyFile obj不在指定的类时是否创建txt对应的空标签
 
     # get_gtNum_fromXml(src_labeldir,classes)
 
-    txtpath=fr'/home/gp/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20260607/RGBship_parts20260424/val/labels/'
-    get_gtNum_from_txt(txtpath,classes)
+    txtpath=fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20260607/RGBship_parts20260424/val/labels/'
+    # get_gtNum_from_txt(txtpath,classes)
 
 
 if __name__ == "__main__":

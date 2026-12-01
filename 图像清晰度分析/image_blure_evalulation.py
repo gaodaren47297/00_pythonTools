@@ -141,7 +141,7 @@ print(f"\n评估完成：共 {len(image_paths)} 张，其中模糊 {blurry_count
 # python image_blure_evalulation.py --images /your/image/dir
 
 # # 指定输出目录
-# python image_blure_evalulation.py --images /your/image/dir --output /home/gp/桌面/A/
+# python image_blure_evalulation.py --images /your/image/dir --output /home/gaoping/桌面/A/
 
 # # 调整阈值
 # python image_blure_evalulation.py --images /your/image/dir --threshold 80

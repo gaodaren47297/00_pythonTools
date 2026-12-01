@@ -20,7 +20,7 @@ from PIL import Image, UnidentifiedImageError
 # 可自行调整的参数
 keyword = '水面的气球'  # 搜索关键词
 page_total = 40  # 想爬的页数（每页 30 张左右）
-save_dir = '/home/gp/下载/'  # 保存目录
+save_dir = '/home/gaoping/下载/'  # 保存目录
 sleep = (1, 3)  # 每抓一张图随机休眠区间(秒)
 max_similar_per_image = 50  # 每张主图最多爬取的相似图片数量
 # 分辨率过滤：宽和高都必须严格大于该阈值才保存（例如 800x600）

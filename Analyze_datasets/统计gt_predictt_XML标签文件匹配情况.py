@@ -325,13 +325,13 @@ if __name__ == "__main__":
     data_version='single_car_V2'   #single_carV1   single_car_V2 single_car_V3
 
 
-    gt_xml_path = fr"/home/gp/0workspace/01project/反无导引/project_car/data_person_car/test_car/{data_version}/{back}/xmlsmerged/merge900_decre{scale}_00000.xml"  # 替换为你的预测XML文件路径
+    gt_xml_path = fr"/home/gaoping/0workspace/01project/反无导引/project_car/data_person_car/test_car/{data_version}/{back}/xmlsmerged/merge900_decre{scale}_00000.xml"  # 替换为你的预测XML文件路径
 
     #DEIM
-    pred_xml_path=fr'/home/gp/0workspace/01project/反无导引/project_car/DEIM-main/runs/detetct_withlabel/{data_version}/{back}/{model}/merge900_decre{scale}_00000.xml'
+    pred_xml_path=fr'/home/gaoping/0workspace/01project/反无导引/project_car/DEIM-main/runs/detetct_withlabel/{data_version}/{back}/{model}/merge900_decre{scale}_00000.xml'
 
     #Ultralytcis
-    # pred_xml_path=fr"/home/gp/0workspace/01project/反无导引/project_car/ultralytics-8.3.115_car/runs/detect_withlabel/{data_version}/{back}/{model}/merge900_decre{scale}_00000.xml"   #替换为你的预测XML文件路径
+    # pred_xml_path=fr"/home/gaoping/0workspace/01project/反无导引/project_car/ultralytics-8.3.115_car/runs/detect_withlabel/{data_version}/{back}/{model}/merge900_decre{scale}_00000.xml"   #替换为你的预测XML文件路径
     # ''
 
     iou_threshold=0.45

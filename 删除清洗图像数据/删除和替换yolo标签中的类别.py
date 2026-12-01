@@ -87,7 +87,7 @@ if __name__ == "__main__":
     # python script.py --input_dir /path/to/input --output_dir /path/to/output
 
     # 使用方法2：直接指定路径
-    input_directory = "/home/gp/0workspace/01project/Nei_meng_20250925_171203_yolo/labels"  # 修改为您的输入目录
-    output_directory = "/home/gp/0workspace/01project/Nei_meng_20250925_171203_yolo/new"  # 修改为您的输出目录
+    input_directory = "/home/gaoping/0workspace/01project/Nei_meng_20250925_171203_yolo/labels"  # 修改为您的输入目录
+    output_directory = "/home/gaoping/0workspace/01project/Nei_meng_20250925_171203_yolo/new"  # 修改为您的输出目录
 
     process_yolo_labels(input_directory, output_directory)

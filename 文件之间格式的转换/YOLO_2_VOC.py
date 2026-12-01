@@ -139,7 +139,7 @@ def main():
     classes = ['lighthouse', ]
     classes= ['person', 'drone','balloon','target']    #2472RGB数据集的类别名称
     # classes= ['Cargo_Ship', 'Other_Ship','Passenger_Ship','JunJian','buoy','lighthouse']   #2526-IR-ship数据集的类别名称
-    src_imgdir=rf"/home/gp/0workspace/01project/CSY2681/project-balloon/datasets_balloon/_merged/images/"
+    src_imgdir=rf"/home/gaoping/0workspace/01project/CSY2681/project-balloon/datasets_balloon/_merged/images/"
     src_labeldir=src_imgdir.replace("images","labels",)
     tar_dir=src_imgdir.replace("images","xmls",)
 

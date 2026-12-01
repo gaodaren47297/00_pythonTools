@@ -78,12 +78,12 @@ def augment_hsv( srcimgDir, srcxmlDir, img_savedir,xml_savedir,prob=0.5, hgain=0
 
 
 if __name__ == '__main__':
-    imgs_path = r'/home/gp/桌面/single_car/imgs'
-    xmls_path = r'/home/gp/桌面/single_car/xmls'
+    imgs_path = r'/home/gaoping/桌面/single_car/imgs'
+    xmls_path = r'/home/gaoping/桌面/single_car/xmls'
     # xmls_path = ''
 
-    imgsave =  r'/home/gp/桌面/single_car/transfer'
-    xmlsave =  r'/home/gp/桌面/single_car/transfer'
+    imgsave =  r'/home/gaoping/桌面/single_car/transfer'
+    xmlsave =  r'/home/gaoping/桌面/single_car/transfer'
     augment_hsv(imgs_path, xmls_path, imgsave, xmlsave,prob=1, hgain=0.05, sgain=0.05, vgain=0.5)
 
 

@@ -120,8 +120,8 @@ def main():
 
 '''
 python augment_offline.py \
-  --input /home/gp/桌面/test \
-  --output /home/gp/桌面/test_out \
+  --input /home/gaoping/桌面/test \
+  --output /home/gaoping/桌面/test_out \
   --ratio 0.3 \
   --config config.example.yaml
 

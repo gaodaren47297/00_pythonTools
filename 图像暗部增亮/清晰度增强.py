@@ -47,7 +47,7 @@ def enhance_image_quality(image_path, denoise_strength=10, clahe_clip=2.0, sharp
 
 # 使用示例
 if __name__ == "__main__":
-    image_path = r'/home/gp/0workspace/01project/CSY2472/project_person_target_balloon/video20260320_images/182801/18280103245.jpg'
+    image_path = r'/home/gaoping/0workspace/01project/CSY2472/project_person_target_balloon/video20260320_images/182801/18280103245.jpg'
 
     result = enhance_image_quality(
         image_path,

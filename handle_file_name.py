@@ -111,8 +111,8 @@ def balance_img(rggb_img,saveDir=None):
                 filename='outimg.jpg'
             cv2.imwrite(os.path.join(saveDir,filename),rggb)
 
-path=r'/home/gp/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images'
-saveDir=r'/home/gp/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images_balance'
+path=r'/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images'
+saveDir=r'/home/gaoping/0workspace/01project/CSY2472/project_202510_shooting/16_ok/cam0_20251023-145409-641_033925/images_balance'
 # balance_img(path,saveDir)
 
 #把遍历目录下的所有文件夹，移动到指定的位置

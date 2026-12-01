@@ -263,10 +263,10 @@ def mirror(srcimgDir, srcxmlDir, img_save_dir, xml_save_dir, prob=0.5,flip_type=
 
 if __name__ == '__main__':
 
-    imgs_path = r'/home/gp/桌面/single_car/imgs'
-    xmls_path = r'/home/gp/桌面/single_car/xmls'
+    imgs_path = r'/home/gaoping/桌面/single_car/imgs'
+    xmls_path = r'/home/gaoping/桌面/single_car/xmls'
     # xmls_path = ''
 
-    imgsave =  r'/home/gp/桌面/single_car/transfer'
-    xmlsave =  r'/home/gp/桌面/single_car/transfer'
+    imgsave =  r'/home/gaoping/桌面/single_car/transfer'
+    xmlsave =  r'/home/gaoping/桌面/single_car/transfer'
     mirror(imgs_path, xmls_path, imgsave, xmlsave, prob=1,flip_type=( 'h',))
