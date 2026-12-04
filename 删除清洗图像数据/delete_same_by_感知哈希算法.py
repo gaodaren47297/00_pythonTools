@@ -4,6 +4,8 @@ from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from PIL import Image
 import imagehash
+import cv2
+import numpy as np
 
 IMAGE_EXTENSIONS = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp', '.gif'}
 DELETED_DIR_NAME = "_deleted_duplicates"
@@ -88,8 +90,36 @@ def get_all_images_hashes(folder_path, max_workers=None):
     return hash_images_parallel(paths, max_workers=max_workers)
 
 
-def is_similar_image(hash1, hash2, threshold=5):
+def is_similar_hash(hash1, hash2, threshold=5):
     return (hash1 - hash2) <= threshold
+
+def get_grid_histogram(image_path, grid_size=(3, 3)):
+    """计算图像的空间分块颜色直方图特征"""
+    img = cv2.imdecode(np.fromfile(str(image_path), dtype=np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return None
+    img = cv2.resize(img, (150, 150))
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    
+    h, w = hsv.shape[:2]
+    cell_h, cell_w = h // grid_size[0], w // grid_size[1]
+    
+    hist_features = []
+    for i in range(grid_size[0]):
+        for j in range(grid_size[1]):
+            cell = hsv[i*cell_h:(i+1)*cell_h, j*cell_w:(j+1)*cell_w]
+            hist = cv2.calcHist([cell], [0, 1], None, [16, 16], [0, 180, 0, 256])
+            cv2.normalize(hist, hist, 0, 1, cv2.NORM_MINMAX)
+            hist_features.extend(hist.flatten())
+            
+    return np.array(hist_features)
+
+def is_similar_grid_hist(feat1, feat2, threshold=0.85):
+    """比较两个直方图特征的相关性"""
+    if feat1 is None or feat2 is None:
+        return False
+    correlation = cv2.compareHist(feat1.astype(np.float32), feat2.astype(np.float32), cv2.HISTCMP_CORREL)
+    return correlation >= threshold
 
 
 def remove_duplicate_images_from_A(A_path, B_path, similarity_threshold=5, max_workers=None):
@@ -121,12 +151,27 @@ def remove_duplicate_images_from_A(A_path, B_path, similarity_threshold=5, max_w
     # 比对：对每个 A 图，只要命中任一 B 图即标记移动
     # B 很多时可用多线程比对；一般哈希阶段更耗时，串行比对即可
     duplicates_to_remove = []
+    
+    # 缓存 B 图的直方图特征，避免重复计算
+    b_hist_cache = {}
+    
     for a_hash, a_path in A_images:
+        a_hist = None # 延迟计算 A 图直方图
+        
         for b_hash, b_path in B_hashes:
-            if is_similar_image(a_hash, b_hash, similarity_threshold):
-                duplicates_to_remove.append(a_path)
-                print(f"找到相似: {a_path}  <->  {b_path}")
-                break
+            if is_similar_hash(a_hash, b_hash, similarity_threshold):
+                # 哈希相似，进行颜色直方图二次核验
+                if a_hist is None:
+                    a_hist = get_grid_histogram(a_path)
+                
+                if b_path not in b_hist_cache:
+                    b_hist_cache[b_path] = get_grid_histogram(b_path)
+                b_hist = b_hist_cache[b_path]
+                
+                if is_similar_grid_hist(a_hist, b_hist):
+                    duplicates_to_remove.append(a_path)
+                    print(f"找到相似: {a_path}  <->  {b_path}")
+                    break
 
     print(f"A 中待移动相似图: {len(duplicates_to_remove)}")
     if not duplicates_to_remove:
@@ -159,19 +204,17 @@ if __name__=='__main__':
     similarity_threshold=0
 
     # 获取用户输入  根据B中的图像，删除A文件夹下的相似图片。
-    A =rf'/home/gaoping/桌面/temp_data/balloon/ori_0.32/images/'
+    A =rf'/home/gaoping/桌面/新建文件夹/20261204/balloon_scorpion-sphinx-b1ad2029/images/'
 
     # 不改变B 该文件夹内容：多个路径列表 或者单个路径
     B = [
-        fr'/home/gaoping/桌面/temp_data/balloon20261127/val/images',
-        fr'/home/gaoping/桌面/temp_data/balloon20261127/train/images',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_20260723ok/train/images/',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_20260723ok/val/images/',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_OKC/train/images/',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_OKC/val/images/',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV1_delete_part_merge/balloon_paishe/train/images/',
+        fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV1_delete_part_merge/balloon_paishe/val/images/',
         
-
-
-
-
-
-
 
         ]
 

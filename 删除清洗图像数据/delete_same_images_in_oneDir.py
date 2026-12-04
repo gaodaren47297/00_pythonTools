@@ -3,6 +3,8 @@ import shutil
 from PIL import Image
 import argparse
 from tqdm import tqdm
+import cv2
+import numpy as np
 
 
 DELETED_DIR_NAME = "_deleted_duplicates"
@@ -53,6 +55,36 @@ def calculate_hash_distance(hash1, hash2):
     return (hash1 ^ hash2).bit_count()
 
 
+def get_grid_histogram(image_path, grid_size=(3, 3)):
+    """计算图像的空间分块颜色直方图特征"""
+    img = cv2.imdecode(np.fromfile(str(image_path), dtype=np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return None
+    img = cv2.resize(img, (150, 150))
+    hsv = cv2.cvtColor(img, cv2.COLOR_BGR2HSV)
+    
+    h, w = hsv.shape[:2]
+    cell_h, cell_w = h // grid_size[0], w // grid_size[1]
+    
+    hist_features = []
+    for i in range(grid_size[0]):
+        for j in range(grid_size[1]):
+            cell = hsv[i*cell_h:(i+1)*cell_h, j*cell_w:(j+1)*cell_w]
+            hist = cv2.calcHist([cell], [0, 1], None, [16, 16], [0, 180, 0, 256])
+            cv2.normalize(hist, hist, 0, 1, cv2.NORM_MINMAX)
+            hist_features.extend(hist.flatten())
+            
+    return np.array(hist_features)
+
+
+def is_similar_grid_hist(feat1, feat2, threshold=0.85):
+    """比较两个直方图特征的相关性"""
+    if feat1 is None or feat2 is None:
+        return False
+    correlation = cv2.compareHist(feat1.astype(np.float32), feat2.astype(np.float32), cv2.HISTCMP_CORREL)
+    return correlation >= threshold
+
+
 def collect_image_files(input_dir, extensions):
     """收集目录下所有匹配扩展名的图像文件路径（跳过删除目录）。"""
     image_files = []
@@ -96,7 +128,7 @@ def find_duplicate_images(input_dir, extensions=None, similarity_threshold=0):
     total = len(image_files)
     print(f"共找到 {total} 张图像，开始计算哈希并比对...")
 
-    # 存储已识别的图像组，每组结构: {'hash': int, 'paths': [str, ...]}
+    # 存储已识别的图像组，每组结构: {'hash': int, 'hist': ndarray, 'paths': [str, ...]}
     duplicate_groups = []
 
     for file_path in tqdm(image_files, desc="扫描图像", unit="张"):
@@ -106,13 +138,22 @@ def find_duplicate_images(input_dir, extensions=None, similarity_threshold=0):
             continue
 
         matched_group = None
+        file_hist = None # 延迟计算直方图
+        
         for group in duplicate_groups:
             if calculate_hash_distance(image_hash, group['hash']) <= similarity_threshold:
-                matched_group = group
-                break
+                # 哈希相似，进行颜色直方图二次核验
+                if file_hist is None:
+                    file_hist = get_grid_histogram(file_path)
+                
+                if is_similar_grid_hist(file_hist, group['hist']):
+                    matched_group = group
+                    break
 
         if matched_group is None:
-            duplicate_groups.append({'hash': image_hash, 'paths': [file_path]})
+            if file_hist is None:
+                file_hist = get_grid_histogram(file_path)
+            duplicate_groups.append({'hash': image_hash, 'hist': file_hist, 'paths': [file_path]})
         else:
             matched_group['paths'].append(file_path)
 
@@ -176,8 +217,8 @@ python 删除清洗图像数据\delete_same_images_in_oneDir.py
 '''
 
 def main():
-    input_dir=rf'/home/gaoping/桌面/temp_data/balloon/qiqiu-1130/test/images/'
-    similarity_threshold=1
+    input_dir=rf'/home/gaoping/桌面/新建文件夹/20261204/balloon_scorpion-sphinx-b1ad2029/images/'
+    similarity_threshold=0
 
     parser = argparse.ArgumentParser(description='将同一文件夹中的重复图像移到 _deleted_duplicates，只保留一张')
     parser.add_argument('--input_dir', default=input_dir, help='要处理的文件夹路径')
