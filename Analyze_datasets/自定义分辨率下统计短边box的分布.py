@@ -360,10 +360,11 @@ def main():
     # ⚠️ 配置你的参数
     DATASET_DIR = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloon/balloon_OKC_merged"  # 2526RGB
     DATASET_DIR=fr'C:\Users\admin\Desktop\tempData\ship20261120_merged960ok'
-    DATASET_DIR=fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_splite_merged960/'
-    # DATASET_DIR=fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_val_spliteby_short/168"
+    DATASET_DIR=fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_OKC'
+    DATASET_DIR= fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/simulate_trainData/sim20261203/"
     TARGET_LONG_EDGE = 960  # 将每张图片的长边等比例缩放至该像素大小
-    TARGET_SPLITS =None  # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
+    TARGET_SPLITS ='train'  # None=全量；或 'train'/'val'/'test'；或 ['train', 'val']
+    # TARGET_SPLITS =None  # None=全量；或 'train'/'val'/'test'   ；或 ['train', 'val']
     TARGET_CLASS_ID = None  # None 或 '' = 全部类别；单个 id 如 0；或多个 id 如 [0, 2]、(1, 3)
     MIN_SHORT_SIDE = 0  # None 或 0 = 不过滤；如 5 则忽略缩放后短边 < 5 像素的框
 

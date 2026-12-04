@@ -956,15 +956,15 @@ def main():
     # time.sleep(4)
  
     #========根据标签或img，选择或者删除无对应的标签或图=====================
-    img_dir = rf"C:\Users\admin\Desktop\tempData\balloon20261127\images\val"
+    img_dir = rf"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/balloon20261130_pingShan/images/"
     xml_dir =rf"C:\Users\admin\Desktop\tempData\balloon20261127\labels"
     # xml_dir =img_dir.replace('images',"xmls" )   # if 'xmls' in img_dir else "labels"
-    # xml_dir =img_dir.replace('images',"labels" )   # if 'xmls' in img_dir else "labels"
+    xml_dir =img_dir.replace('images',"labels" )   # if 'xmls' in img_dir else "labels"
     
     tardir=img_dir.replace('images','labels')
     # select_imgby_label(img_dir,xml_dir,tardir,is_delete=False)
-    select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=True)
-    # delabel_by_img(img_dir,xml_dir,suffix="xml" if 'xmls' in xml_dir else 'txt',is_delete=False)
+    # select_labelby_img(img_dir,xml_dir,tardir,suffix="txt",is_delete=True)
+    delabel_by_img(img_dir,xml_dir,suffix="xml" if 'xmls' in xml_dir else 'txt',is_delete=False)
     # delimg_by_label(img_dir,xml_dir,suffix="xml" if 'xmls' in xml_dir else 'txt',is_delete=False)
 
     '''****************根据B文件夹已有的图，删除A文件夹中的图片************'''

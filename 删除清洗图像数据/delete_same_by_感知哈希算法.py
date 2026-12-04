@@ -156,24 +156,19 @@ python 删除清洗图像数据/delete_same_by_感知哈希算法copy.py
 
 if __name__=='__main__':
     
-    similarity_threshold=2
+    similarity_threshold=0
 
     # 获取用户输入  根据B中的图像，删除A文件夹下的相似图片。
-    A =rf'C:\Users\admin\Desktop\tempData\maybeOK\images\imagesbak'
+    A =rf'/home/gaoping/桌面/temp_data/balloon/ori_0.32/images/'
 
     # 不改变B 该文件夹内容：多个路径列表 或者单个路径
     B = [
-        # fr'C:\Users\admin\Desktop\tempData\ship_data_need_handle\给到标注20261120\needlabel\images',
-        # fr'C:\Users\admin\Desktop\tempData\ship_data_need_handle\给到标注20261120\补标签\images',
+        fr'/home/gaoping/桌面/temp_data/balloon20261127/val/images',
+        fr'/home/gaoping/桌面/temp_data/balloon20261127/train/images',
         
 
 
-        fr'D:\00Workspace\dataset_RGBship20261030\iShip-1V2\train\images',
-        fr'D:\00Workspace\dataset_RGBship20261030\iShip-1V2\val\images',
-        fr'D:\00Workspace\dataset_RGBship20261030\JunJian\train\images',
-        fr'D:\00Workspace\dataset_RGBship20261030\JunJian\val\images',
-        fr'D:\00Workspace\dataset_RGBship20261030\RGBship_parts20260424\train\images',
-        fr'D:\00Workspace\dataset_RGBship20261030\RGBship_parts20260424\val\images',
+
 
 
 

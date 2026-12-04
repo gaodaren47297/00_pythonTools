@@ -245,16 +245,18 @@ python 制造目标数据\split_dataset_by_box_short_side.py
 '''
 
 def main():
-    img_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2/val/images/"
+    img_dir = fr"/home/gaoping/桌面/temp_data/datasets_balloonV1/balloon_OKC/val/images/"
     label_dir = img_dir.replace("images", "labels")
-    out_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_val_spliteby_short"
+    out_dir = fr"/home/gaoping/桌面/temp_data/datasets_balloonV1/balloon_OKC-val-spliteby_short"
 
     # 统一换算短边时的目标长边（与统计脚本一致）；None 表示按原图像素
     target_long_edge = 960
 
     # 可自定义任意阈值；例如 [100, 150, 200, 600, 900]
-    thresholds = [21, 42, 84, 168,]
+    thresholds = [21, 42, 84, 168,336]
     # thresholds = [100, 150, 200, 600, 900]
+
+    # thresholds = [16,32,64,128,180]
 
     # 多目标图用哪个短边代表整图: "mode"(众数) | "min" | "max" | "median"
     short_mode = "mode"

@@ -234,18 +234,18 @@ def resize_and_merge_images(image_paths, label_paths=None, N=4, output_image_pat
 def main():
 
     label_format = "yolo"  # "voc" 或 "yolo"
-    img_dir =fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_val_spliteby_short/168/images/"
+    img_dir =fr'/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/datasets_balloonV3/balloon_OKC/val/images'
 
     label_dir = img_dir.replace("images", "xmls" if label_format == "voc" else "labels")
     # label_dir=None
     start_index = 0  # 合并图文件名序号起始值，可自定义
     parent_dir = Path(img_dir).parent.parent
     save_dir = parent_dir.with_name(parent_dir.name + "_merged960")
-    save_dir = fr"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-singleShip/dataset_RGBship20261030/iShip-1V2_splite_merged960"
+    # save_dir = fr"/home/gaoping/桌面/temp_data/datasets_balloonV1/balloon_OKC-splite_merged960"
 
     # num_per_image = [324]  # 随机选择几张图合并成一张
-    num_per_image = [9,36,81,144,225]  # 2681 balloon
-    num_per_image = [400]  # 2681 balloon
+    num_per_image = [4,9,16,25,36]  # 2681 balloon
+    # num_per_image = [121]  # 2681 balloon
     # num_per_image = [64,100,144,]  # 2681 balloon
 
     # num_per_image = [36,64,49]  # 2681 balloon
@@ -264,7 +264,7 @@ def main():
     ]
     # 随机打乱顺序
     random.shuffle(img_paths)
-    count = 100
+    count = 0
     total = len(img_paths)
     nums_merged = []
     # 随机获得每次拼接的数量

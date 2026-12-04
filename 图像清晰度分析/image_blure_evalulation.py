@@ -136,13 +136,13 @@ for imagePath in image_paths:
 print(f"\n评估完成：共 {len(image_paths)} 张，其中模糊 {blurry_count} 张，已保存 {saved_count} 张标注图到 {output_dir}")
 
 
-
+'''
 # # 默认输出到 <输入目录>_blurry_eval
 # python image_blure_evalulation.py --images /your/image/dir
 
 # # 指定输出目录
-# python image_blure_evalulation.py --images /your/image/dir --output /home/gaoping/桌面/A/
+python 图像清晰度分析/image_blure_evalulation.py --images r"/home/gaoping/0workspace/01project/CSY2681(2526二期)/project-balloon/test_data/test_balloon_onBG12031/images/" --output r"/home/gaoping/桌面/B/ --threshold 10"
 
 # # 调整阈值
 # python image_blure_evalulation.py --images /your/image/dir --threshold 80
-
+'''

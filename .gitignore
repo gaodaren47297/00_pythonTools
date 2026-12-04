@@ -4,4 +4,4 @@
 0光轴对齐/utils-bak.py
 
 # 预训练权重（体积大，用 download_weights.sh 拉取）
-制造目标数据/weights/*.pt
+Simu_small_objects/weights/*.pt
