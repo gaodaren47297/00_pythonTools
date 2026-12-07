@@ -1,7 +1,10 @@
 import os
+import shutil
 import cv2
 import numpy as np
 from pathlib import Path
+
+DELETED_DIR_NAME = "_deleted_black_corners"
 
 
 def is_corner_black(image, corner_position,roi_size=15, threshold=10):
@@ -35,83 +38,102 @@ def is_corner_black(image, corner_position,roi_size=15, threshold=10):
     return mean_value <= threshold
 
 
-def has_black_corners(image_path, threshold=10, roi_size=15):
+def unique_dest_path(trash_dir, file_path):
+    """生成目标路径；若重名则追加序号。"""
+    trash_dir = Path(trash_dir)
+    file_path = Path(file_path)
+    dest = trash_dir / file_path.name
+    if not dest.exists():
+        return dest
+    stem, suffix = file_path.stem, file_path.suffix
+    i = 1
+    while True:
+        dest = trash_dir / f"{stem}_{i}{suffix}"
+        if not dest.exists():
+            return dest
+        i += 1
+
+
+def count_black_corners(image_path, threshold=10, roi_size=15):
     """
-    检查图像四个角落是否有黑色区域
-    :param image_path: 图像路径
-    :param threshold: 黑色判断阈值
-    :return: 四个角落是否都是黑色
+    统计图像四个角落中黑色角落的数量。
+    :return: 黑角数量；无法读取时返回 None
     """
-    # 读取图像
     image = cv2.imread(str(image_path))
     if image is None:
         print(f"无法读取图像: {image_path}")
-        return False
+        return None
 
-    # 检查四个角落
     corners = ['top-left', 'top-right', 'bottom-left', 'bottom-right']
     black_corners_count = 0
-
     for corner in corners:
-        if is_corner_black(image, corner,roi_size=roi_size, threshold=threshold,):
+        if is_corner_black(image, corner, roi_size=roi_size, threshold=threshold):
             black_corners_count += 1
+    return black_corners_count
 
-    # 如果四个角落都是黑色，则返回True
-    return black_corners_count == 4
 
-#删除四个角度有一定大小尺寸的黑色图片
-def process_folder(folder_path, threshold=30,roi_size=15):
+def process_folder(folder_path, threshold=30, roi_size=15, min_black_corners=4):
     """
-    处理文件夹中的所有图片
-    :param folder_path: 文件夹路径
-    :param threshold: 黑色判断阈值
+    处理文件夹中的所有图片。
+    黑角数量 >= min_black_corners 的图片移到 folder_path/_deleted_black_corners。
     """
     folder_path = Path(folder_path)
+    min_black_corners = min(4, max(1, int(min_black_corners)))
 
     if not folder_path.exists():
         print(f"文件夹不存在: {folder_path}")
         return
 
-    # 支持的图片格式
+    trash_dir = folder_path / DELETED_DIR_NAME
     image_extensions = {'.jpg', '.jpeg', '.png', '.bmp', '.tiff', '.tif', '.webp'}
 
-    # 获取所有图片文件
     image_files = []
-    # for ext in image_extensions:
-        # image_files.extend(folder_path.glob(f'*{ext}'))
-        # image_files.extend(folder_path.glob(f'*{ext.upper()}'))
-
     for file in os.listdir(folder_path):
+        if file == DELETED_DIR_NAME:
+            continue
         if file.lower().endswith(tuple(image_extensions)):
             image_files.append(folder_path / file)
 
-    deleted_count = 0
+    moved_count = 0
     processed_count = 0
+    print(f"黑角数量阈值: >= {min_black_corners}")
+    print(f"符合条件的图片将移至: {trash_dir}")
 
     for image_path in image_files:
         processed_count += 1
         print(f"正在处理 ({processed_count}/{len(image_files)}): {image_path.name}")
 
-        if has_black_corners(image_path, threshold,roi_size):
-            print(f"  检测到四个角落均为黑色，删除: {image_path.name}")
+        black_corners_count = count_black_corners(image_path, threshold, roi_size)
+        if black_corners_count is None:
+            continue
+
+        if black_corners_count >= min_black_corners:
+            print(f"  检测到 {black_corners_count} 个黑角，移至删除目录: {image_path.name}")
             try:
-                image_path.unlink()  # 删除文件
-                deleted_count += 1
-                print(f"  已删除: {image_path.name}")
+                trash_dir.mkdir(exist_ok=True)
+                dest = unique_dest_path(trash_dir, image_path)
+                shutil.move(str(image_path), str(dest))
+                moved_count += 1
+                print(f"  已移动: {image_path.name} -> {dest}")
             except Exception as e:
-                print(f"  删除失败: {e}")
+                print(f"  移动失败: {e}")
         else:
-            print(f"  角落不符合删除条件: {image_path.name}")
+            print(f"  黑角数量 {black_corners_count}，不符合删除条件: {image_path.name}")
 
-    print(f"\n处理完成！总共处理了 {processed_count} 个文件，删除了 {deleted_count} 个图片。")
-
+    print(f"\n处理完成！总共处理了 {processed_count} 个文件，移动了 {moved_count} 个图片到 {trash_dir}。")
 
 
 def main():
-    folder_path = r"/home/gaoping/0workspace/01project/CSY2472/project_person_target_balloon/datasets_ok20260819/balloon_OKC/val/images/"
+    folder_path = r"/home/gaoping/桌面/balloon20261204/20261204/images/"
+    # 黑角数量达到该值即移走，取值 1~4
+    min_black_corners = 2
     if folder_path:
-        #删除做了旋转、四角有一定黑色区域的图片
-        process_folder(folder_path,threshold=30,roi_size=10)
+        process_folder(
+            folder_path,
+            threshold=5,
+            roi_size=10,
+            min_black_corners=min_black_corners,
+        )
     else:
         print("未输入有效路径")
 
